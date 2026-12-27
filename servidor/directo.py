@@ -94,7 +94,12 @@ def handler(e, _):
             return estado(v)
         d = v + "#" + s["id"]
         if len(q(d)) < 60:
-            pon({"g": d, "s": n.lower(), "n": n, "eq": eq, "p": p, "ok": ok, "i": i}, "attribute_not_exists(i) OR i <= :i", i=i)
+            pon({"g": d, "s": n.lower(), "n": n, "eq": eq, "p": p, "ok": ok, "i": i, "v": num(b.get("v", 0), 9)}, "attribute_not_exists(i) OR i <= :i", i=i)
+        # Si ya han respondido todos los que siguen jugando, la pregunta acaba ahora
+        if ti == "punto" and i and s["q"][:5] != '[["Ta':
+            fq, js = s["t0"] + ((i - 1) * PASO + 20) * 1000, q(d)
+            if ya + 800 < fq and all(x.get("v") and (x["i"] >= i or x["i"] < i - 1) for x in js):
+                pon({**s, "t0": s["t0"] - (fq - ya - 800)}, "id = :i AND t0 = :t", i=s["id"], t=s["t0"])
         return estado(v)
     except (ValueError, KeyError, TypeError, IndexError, AttributeError):
         return out(400, {"error": "datos"})

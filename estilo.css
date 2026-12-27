@@ -96,3 +96,4 @@ li::marker{font-family:var(--cartel)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active{transform:none}}
 
 .pts span{font-size:20px}
+.edad label{display:flex;align-items:center;gap:10px;font-weight:800}.edad select{flex:1;min-width:0;min-height:56px;font:inherit;font-size:22px;font-weight:800;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:0 12px}
