@@ -82,6 +82,8 @@ def handler(e, _):
             return estado(v)
         n, eq = txt(b["n"], 16), num(b["eq"], 4)
         if ti == "entra":
+            if num(b.get("v", 0), 9) < 2:
+                raise ValueError
             fin = s and (s["t0"] + (len(json.loads(s["q"])) * PASO + 90) * 1000 if "t0" in s else s["c"] + 3600000)
             if not s or s["id"] == b.get("viejo") or ya > fin:
                 nueva = {"g": v, "s": "S", "id": uuid.uuid4().hex[:12], "c": ya}
