@@ -1,0 +1,15 @@
+# Servidor de los juegos en Cloudflare (plan gratis): un Durable Object por grupo, con WebSocket.
+#   local:    npx --yes wrangler@4.162.0 dev --port 8932 --var LOCAL:1
+#   publicar: npx --yes wrangler@4.162.0 deploy
+name = "juegos-cola"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "GRUPO"
+class_name = "Grupo"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Grupo"]

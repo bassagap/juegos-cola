@@ -111,3 +111,10 @@ ol{padding-left:24px;display:grid;gap:6px;margin-top:8px}
 .mz-t .eqp{padding:8px 14px}.mz-t .eqp b{display:block;text-align:left}.eqp small{display:block}
 dialog.menu{margin:auto;width:min(92vw,460px);max-height:88dvh;overflow:auto;border:3px solid var(--ink);border-radius:16px;padding:20px;color:var(--ink);background:#fff}
 dialog.menu[open]{display:grid;gap:12px}dialog.menu::backdrop{background:#231942b3}dialog.menu .p{--bg:#fff}
+
+/* Recorrido del grupo */
+:root{--c-tabuvivo:#cbacf7;--e1:#ff8573;--e2:#7fd0f5;--e3:#cbacf7;--e4:#97d755}
+.p:disabled{background:#fff;color:#5a5270;border-style:dashed;box-shadow:none}
+details{border:2.5px solid var(--ink);border-radius:12px;background:#fff}summary{padding:14px 18px;font-weight:700;cursor:pointer;min-height:54px}.opc{display:grid;gap:10px;padding:0 16px 16px}
+.ops .mz-ch{float:right}#ad{display:grid;gap:8px}
+.top span:nth-child(2):not(:last-child){text-align:center}.opl{display:grid;gap:10px}.opl:empty{display:none}
