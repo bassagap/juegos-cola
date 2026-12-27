@@ -58,13 +58,14 @@ function mezclaViva(solo){
   const chip=e=>`<span class="mz-ch mz${e}">${mzEq(e)}</span>`;
   const reglas=solo?'<p>Un móvil por equipo. Un equipo dibuja palabras secretas durante 60 segundos y los demás escriben qué son. Cada palabra es para quien la acierte primero.</p>':'<p>Un móvil por equipo y todos a la vez: preguntas, dibujo, tabú, mímica y canciones. Unos diez minutos.</p>';
   limpia();
-  if(!G)return P(`${top_(tit)}<div class="mid"><h1>${tit} en directo</h1>${reglas}<p>Necesitáis un grupo. Una persona lo crea y los demás entran con su enlace.</p></div><button class="p" id="s">Crear o entrar en un grupo</button>`,{'#s':()=>location.hash='grupo'});
+  if(!G)return P(`${top_(tit)}<div class="mid"><h1>${tit} en directo</h1>${reglas}<p>Para jugar con varios móviles, primero montad una partida o uníos a la de alguien.</p><p id="e" role="status"></p></div><button id="u">Unirme a una partida</button><button class="p" id="s">Montar una partida</button>`,{'#s':creaGrupo,'#u':()=>location.hash='unirse'});
+  if(!soy())return quienSoy(()=>mezclaViva(solo));
   const ojo=e=>e.d?.h&&mzAhora()-e.d.h<15000; // el equipo ha dado señales hace poco
   const acabada=d=>d.s?.t0&&(!d.s.plan||mzAhora()-d.s.t0>mzTotal(d.s.plan)*1000||!d.e.some(e=>mzAhora()-(e.d?.h||0)<90000));
   const nombres=()=>{const f=fijos();return f.length>1?Object.fromEntries(f.map(t=>[EQ.indexOf(t.n)+1,t.j])):{1:[],2:[],3:[],4:[]}};
   let viejo;
 
-  async function abre(aviso){limpia();P(`${top_(tit)}<div class="mid cen"><h1>${tit} en directo</h1><p>Entrando…</p></div>`);
+  async function abre(aviso){limpia();MENU=null;P(`${top_(tit)}<div class="mid cen"><h1>${tit} en directo</h1><p>Entrando…</p></div>`);
     try{const[d]=await Promise.all([mzIns(),trae().catch(()=>{})]);if(!vivo())return;
       if(acabada(d))viejo=d.s.id;
       else{const mio=d.e.find(e=>e.tel==tel);if(mio&&!aviso)return entra(d,mio.eq)}
@@ -72,25 +73,25 @@ function mezclaViva(solo){
     catch{if(vivo()){P(`${top_(tit)}<div class="mid"><h1>Sin conexión</h1><p>No se puede entrar ahora mismo. Mirad si tenéis cobertura.</p></div><button class="p" id="s">Reintentar</button>`,{'#s':()=>abre()})}}}
   const entra=(d,eq)=>d.s.t0?corre(d,eq):sala(d,eq);
 
-  function elige(d,aviso=''){limpia();
-    P(`${top_(tit)}<h1>${tit} en directo</h1>${reglas}<h2 id="h"></h2><div class="mz-eq" id="q"></div><p id="e" role="status"><b>${aviso}</b></p>`);
+  function elige(d,aviso=''){limpia();MENU=null;
+    P(`${top_(tit)}<h1>${tit} en directo</h1>${reglas}<h2 id="h"></h2><div class="mz-eq" id="q"></div><p id="e" role="status"><b>${aviso}</b></p><button id="nv" hidden>Dejarla y empezar otra</button>`,{'#nv':()=>{if(confirm('Se acaba la partida en todos los móviles. ¿Seguro?')){viejo=ult.s.id;ve();txt('#e','Elegid equipo para la nueva partida.')}}});
     let oc,ult=d;const coge=async eq=>{if(oc)return;oc=1;txt('#e','Entrando…');
       try{const e=ult.e.find(x=>x.eq==eq),marcha=ult.s?.t0&&ult.s.id!=viejo;let r;
         if(marcha)r=await mzIns({tipo:'doc',id:ult.s.id,eq,tel,n:Math.max(e.n+1,Math.round(mzAhora())),d:{...e.d,h:Math.round(mzAhora())}});
         else{if(e&&e.tel!=tel&&ult.s.id!=viejo)await mzIns({tipo:'suelta',id:ult.s.id,eq});
-          r=await mzIns({tipo:'entra',eq,tel,n:0,d:{h:Math.round(mzAhora())},...(viejo?{viejo}:{})})}
+          r=await mzIns({tipo:'entra',eq,tel,n:0,d:{h:Math.round(mzAhora()),m:solo||'mix'},...(viejo?{viejo}:{})})}
         if(!vivo())return;const m=r.e.find(x=>x.eq==eq);
         if(m?.tel==tel&&(!r.s.t0||r.s.plan.eqs.includes(eq)))return entra(r,eq);
         ult=r;ve();txt('#e','Ese equipo lo acaba de coger otro móvil. Elige otro.')}catch{txt('#e','No hay conexión ahora mismo. Vuelve a intentarlo.')}finally{oc=0}};
     const ve=()=>{const N=nombres(),otra=ult.s&&ult.s.id!=viejo?ult:{e:[]},L=otra.s?.t0&&otra.s.plan;
       const l=L?L.eqs:[...new Set([...Object.keys(N).map(Number),...otra.e.map(e=>e.eq)])].sort();
-      txt('#h',L?'Hay una partida en marcha':'¿Qué equipo sois en este móvil?');
-      const nue=l.map(q=>{const e=otra.e.find(x=>x.eq==q),oc=e&&e.tel!=tel&&ojo(e);return`<button data-q="${q}" class="mz${q}" ${oc?'disabled':''}><b>${mzEq(q)}</b>${oc?(L?'Está jugando con otro móvil':'Ya tiene móvil'):L?'Seguir la partida con este móvil':(N[q]||[]).map(esc).join(', ')||'Libre'}</button>`}).join('');
+      txt('#h',L?'Hay una partida en marcha':'¿Qué equipo juega con este móvil?');if($('#nv'))$('#nv').hidden=!L;const mi=miEq();if(!L)l.sort((a,b)=>(b==mi)-(a==mi)||a-b);
+      const nue=l.map(q=>{const e=otra.e.find(x=>x.eq==q),oc=e&&e.tel!=tel&&ojo(e);return`<button data-q="${q}" class="mz${q}" ${oc?'disabled':''}><b>${mzEq(q)}${q==mi?' (tu equipo)':''}</b>${oc?(L?'Está jugando con otro móvil':'Ya tiene móvil'):L?'Seguir la partida con este móvil':(N[q]||[]).map(esc).join(', ')||'Libre'}</button>`}).join('');
       const c=$('#q');if(c&&c._h!=nue){c._h=nue;c.innerHTML=nue;$$('[data-q]').forEach(b=>b.onclick=()=>coge(+b.dataset.q))}};
     ve();let p;cada(1800,async()=>{if(p||oc)return;p=1;try{const r=await mzApi();if(vivo()&&$('#q')&&!oc){ult=r;if(acabada(r))viejo=r.s.id;ve();if($('#net'))$('#net').hidden=true}}catch{mal()}finally{p=0}})}
 
-  function sala(d,eq){limpia();const id=d.s.id;let n=d.e.find(e=>e.eq==eq)?.n||0,ult=d,oc,fuera;
-    P(`${top_(tit)}<h1>Sala de espera</h1><p>Sois ${chip(eq)} Un móvil de cada equipo entra aquí y uno solo empieza para todos.</p><div class="mz-t" id="li"></div><button id="ca">Cambiar de equipo</button><p id="e" role="status"></p><button class="p" id="s" disabled>Empezar</button>${edades()}`,
+  function sala(d,eq){limpia();MENU={r:REGLAS[solo?'dibujavivo':'mixvivo']};const id=d.s.id;let n=d.e.find(e=>e.eq==eq)?.n||0,ult=d,oc,fuera;
+    P(`${top_(tit)}<h1>Sala de espera</h1><p>Sois ${chip(eq)} Hace falta un móvil de cada equipo: les sale el botón para entrar en la portada. Cuando estéis, uno solo pulsa «Empezar» y arranca en todos.</p><div class="mz-t" id="li"></div><button id="ca">Cambiar de equipo</button><p id="e" role="status"></p><button class="p" id="s" disabled>Empezar</button>${edades()}`,
       {'#ca':async()=>{if(fuera)return;fuera=1;try{await mzIns({tipo:'suelta',id,eq})}catch{}if(vivo())abre(' ')},
        '#s':async b=>{if(fuera)return;fuera=1;b.disabled=true;txt('#s','Preparando…');const N=nombres(),q=ult.e.filter(e=>e.eq==eq||ojo(e)).map(e=>e.eq);
          try{const r=await mzIns({tipo:'empieza',id,plan:mzPlan(q,Object.fromEntries(q.map(e=>[e,N[e]||[]])),solo)});if(vivo())r.s?.id==id&&r.s.t0?corre(r,eq):abre()}catch{fuera=0;ve();txt('#e','No hay conexión ahora mismo. Vuelve a intentarlo.')}}});ponEdades();
@@ -98,18 +99,20 @@ function mezclaViva(solo){
       htm('#li',l.map(e=>`<div class="mz${e.eq}"><span>${mzEq(e.eq)}</span><span>${e.eq==eq?'Este móvil':'Dentro'}</span></div>`).join(''));
       if(!fuera){$('#s').disabled=l.length<2;txt('#s',l.length<2?'Falta otro equipo':`Empezar con ${l.length} equipos`)}};ve();
     let t=0;cada(1000,async()=>{if(oc||fuera)return;oc=1;try{const la=Date.now()-t>4000;if(la){n=Math.max(n+1,Math.round(mzAhora()));t=Date.now()}
-        const r=await mzApi(la?{tipo:'doc',id,eq,tel,n,d:{h:Math.round(mzAhora())}}:null);if(!vivo()||!$('#li')||fuera)return;$('#net').hidden=true;
+        const r=await mzApi(la?{tipo:'doc',id,eq,tel,n,d:{h:Math.round(mzAhora()),m:solo||'mix'}}:null);if(!vivo()||!$('#li')||fuera)return;$('#net').hidden=true;
         if(r.s?.id!=id||(r.e.find(e=>e.eq==eq)||{tel}).tel!=tel)return abre('La sala ha cambiado. Elegid equipo otra vez.');
         if(r.s.t0)return r.s.plan.eqs.includes(eq)?corre(r,eq):elige(r,'La partida ha empezado sin este móvil.');ult=r;ve()}catch{t=0;mal()}finally{oc=0}})}
 
   function corre(d0,eq){
-    limpia();const L=d0.s.plan,id=d0.s.id,D={},ns={},nT=L.p.length;let t0=d0.s.t0,sucio=true,ocupado,ultP=0,ultN=0,espera=0,fallos=0,cortado,visto='',act=()=>{},tic=()=>{},cambio=true,fresco=0,nueva;
+    limpia();const id0=d0.s.id;MENU={r:REGLAS[solo?'dibujavivo':'mixvivo'],b:[['Dejarla y abrir una sala nueva para todos',()=>otra(id0),'Se acaba la partida en todos los móviles. ¿Seguro?']]};
+    const otra=async v=>{limpia();MENU=null;P(`${top_(tit)}<div class="mid cen"><h1>Abriendo otra sala…</h1></div>`);try{const r=await mzIns({tipo:'entra',eq,tel,n:0,d:{h:Math.round(mzAhora()),m:solo||'mix'},viejo:v});if(!vivo())return;viejo=v;const m=r.e.find(e=>e.eq==eq);m?.tel==tel&&!r.s.t0?sala(r,eq):elige(r)}catch{if(vivo())abre()}};
+    const L=d0.s.plan,id=d0.s.id,D={},ns={},nT=L.p.length;let t0=d0.s.t0,sucio=true,ocupado,ultP=0,ultN=0,espera=0,fallos=0,cortado,visto='',act=()=>{},tic=()=>{},cambio=true,fresco=0,nueva;
     if(!L.eqs.includes(eq))return elige(d0,'La partida ha empezado sin este móvil.');
     const g=mem.get('mz');ns[eq]=0;D[eq]={a:{}};if(g?.id==id&&g.eq==eq){ns[eq]=g.n;D[eq]=g.d}
     const Y=D[eq];Y.a=Y.a||{};
     const mio=i=>Y.a[i]=Y.a[i]||{};
     const guarda=()=>{sucio=true;cambio=true;espera=Math.min(espera,Date.now());mem.set('mz',{id,eq,n:ns[eq],d:Y})};
-    const mete=d=>{if(d.s?.id!=id){if(d.s)nueva=d.s.id;return}
+    const mete=d=>{if(d.s?.id!=id){if(d.s){nueva=d.s.id;if(!d.s.t0&&mzFase(L,el()).f!='f'){pita(880,.12);otra(id)}}return}
       if(d.s.t0&&d.s.t0<t0)t0=d.s.t0;
       for(const e of d.e){if(e.eq==eq){if(e.n>ns[eq]){if(e.tel!=tel)return fueraYa();ns[eq]=e.n;Object.keys(Y).forEach(k=>delete Y[k]);Object.assign(Y,e.d);Y.a=Y.a||{};visto='';cambio=true}}
         else if(e.n>(ns[e.eq]??-1)){ns[e.eq]=e.n;D[e.eq]=e.d||{};cambio=true}}};
@@ -239,8 +242,8 @@ function mezclaViva(solo){
         if(p.k=='t'||p.k=='m'){const n=mzDoc(D,p.eq,i).h||0;x=`<p>${chip(p.eq)} ${n} ${n==1?'acierto':'aciertos'}</p>`};
         const n=h+x+tablaP(i,1);htm('#c',n)}}
 
-    function fin(){P(`${top_(tit)}<div class="mid" id="c"><h1 class="cen">Contando puntos…</h1></div><button id="mk">Ver el marcador del grupo</button><button class="p" id="s">Otra partida</button>`,
-        {'#mk':()=>location.hash='grupo','#s':async b=>{b.disabled=true;txt('#s','Entrando…');try{const r=await mzIns({tipo:'entra',eq,tel,n:0,d:{h:Math.round(mzAhora())},viejo:id});if(!vivo())return;viejo=id;const m=r.e.find(e=>e.eq==eq);m?.tel==tel&&!r.s.t0?sala(r,eq):elige(r,'Elegid equipo para la nueva partida.')}catch{b.disabled=false;txt('#s','Otra partida');mal()}}});let ya;
+    function fin(){MENU=null;P(`${top_(tit)}<div class="mid" id="c"><h1 class="cen">Contando puntos…</h1></div><button id="mk">Ver el marcador del grupo</button><button class="p" id="s">Otra partida</button>`,
+        {'#mk':()=>location.hash='marcador','#s':async b=>{b.disabled=true;txt('#s','Entrando…');try{const r=await mzIns({tipo:'entra',eq,tel,n:0,d:{h:Math.round(mzAhora()),m:solo||'mix'},viejo:id});if(!vivo())return;viejo=id;const m=r.e.find(e=>e.eq==eq);m?.tel==tel&&!r.s.t0?sala(r,eq):elige(r,'Elegid equipo para la nueva partida.')}catch{b.disabled=false;txt('#s','Otra partida');mal()}}});let ya;
       // Se espera a tener los últimos documentos de todos antes de dar el ganador y guardarlo
       act=()=>{if(!fresco)return;const R=puntos(nT-1),m=Math.max(...Object.values(R.tot)),g=L.eqs.filter(e=>R.tot[e]==m);
         const risas=L.p.flatMap((p,i)=>p.k=='d'?L.eqs.flatMap(e=>(mzDoc(D,e,i).w||[]).filter(w=>p.w[w[2]]&&!mzIgual(w[1],p.w[w[2]])).slice(-1).map(w=>`<div>${chip(e)} vio «${esc(w[1])}» y era «${esc(p.w[w[2]])}»</div>`)):[]).slice(0,4);
