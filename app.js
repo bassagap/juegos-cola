@@ -4,12 +4,15 @@ const limpia=()=>{timers.forEach(clearInterval);timers=[]};
 const cada=(ms,f)=>{const t=setInterval(f,ms);timers.push(t);return t};
 const baraja=(a,r=Math.random)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-// Saca una carta sin repetir hasta acabar el mazo (se acuerda aunque se cierre la web)
+// Saca una carta que no haya salido en este móvil. Lo visto se guarda por texto, así vale aunque se amplíe la baraja
+const sello=t=>{let h=5381;for(const c of t)h=Math.imul(h,33)^c.charCodeAt(0);return(h>>>0).toString(36)};
+const ide=(k,x)=>sello(k=='tri2'?x[1]:Array.isArray(x)?x[0]:x),ANTES={tri2:262,vf:35,tabu:50,dibuja:77,mimica:48,tararea:50};
+function vistas(k,lista){let v=mem.get('v-'+k);if(!v){const m=mem.get('m-'+k);v=m?lista.slice(0,ANTES[k]||lista.length).filter((_,n)=>!m.includes(n)).map(x=>ide(k,x)):[]}return v}
+function visto(k,lista,t){const v=vistas(k,lista),h=sello(t);if(!v.includes(h)){v.push(h);mem.set('v-'+k,v)}}
 function saca(k,lista,filtro){
-  let m=mem.get('m-'+k)||[];
-  let i=m.findIndex(n=>lista[n]&&(!filtro||filtro(lista[n])));
-  if(i<0){m=m.concat(baraja(lista.map((_,n)=>n).filter(n=>!m.includes(n)&&(!filtro||filtro(lista[n])))));i=m.findIndex(n=>lista[n]&&(!filtro||filtro(lista[n])))}
-  const n=m.splice(i,1)[0];mem.set('m-'+k,m);return lista[n]}
+  let v=vistas(k,lista);const todas=lista.filter(x=>!filtro||filtro(x));let l=todas.filter(x=>!v.includes(ide(k,x)));
+  if(!l.length){const t=new Set(todas.map(x=>ide(k,x)));v=v.filter(h=>!t.has(h));l=todas}
+  const c=l[Math.floor(Math.random()*l.length)];v.push(ide(k,c));mem.set('v-'+k,v);return c}
 function pita(f=880,d=.08,v=.15){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='square';g.gain.value=v;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
 async function despierta(){try{lock=await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&location.hash)despierta()});
@@ -25,9 +28,9 @@ const top_=(t,d='')=>`<div class="top"><button id="x">← Juegos</button><span>$
 const X={'#x':()=>location.hash=''};
 const JUEGOS={
  duelo:['Duelo en directo','Todos a la vez, cada uno con su móvil',duelo],
- mix:['La gran mezcla','Dibujo, mímica, trivial y canciones, por equipos',a=>a=='vivo'?mezclaViva():eligeMix()],
+ mix:['La gran mezcla','Dibujo, mímica, trivial y canciones, por equipos',a=>a=='vivo'?mezclaViva():eligeModo('mix')],
  trivial:['Trivial','Por equipos, contra el reloj',()=>prepara('trivial')],
- dibuja:['Dibújalo','Dibuja con el dedo y que lo adivinen',()=>prepara('dibuja')],
+ dibuja:['Dibújalo','Dibuja con el dedo y que lo adivinen',a=>a=='vivo'?mezclaViva('dibuja'):eligeModo('dibuja')],
  parejas:['Telepatía','Por parejas: decid lo mismo a la vez',parejas],
  impostor:['El impostor','Cada persona con su móvil, o pasando uno',impostor],
  tabu:['Tabú','Descríbelo sin decir lo prohibido',()=>prepara('tabu')],
@@ -119,6 +122,7 @@ function sacaQ(cat){const[a,b]=edad();if(bolsaE!=a+'-'+b){bolsaE=a+'-'+b;bolsa=[
   if(!bolsa.length){const p=b<14?{N:1}:{T:5,M:b<45?0:a>=45?6:3,J:a>35?0:b<=35?6:3,N:a<14?6:0};bolsa=baraja(Object.keys(p).flatMap(k=>Array(p[k]).fill(k)))}
   const g=bolsa.pop(),c=x=>!cat||cat=='Todo'||x[0]==cat;
   return[x=>c(x)&&x[6]==g,x=>c(x)&&(x[6]=='T'||x[6]=='N'),c].map(f=>TRIVIAL.some(f)&&f).filter(Boolean).slice(0,1).map(f=>saca('tri2',TRIVIAL,f))[0].slice(0,6)}
+const visto_=(k,t)=>visto(k,{tri2:TRIVIAL,vf:VF,tabu:TABU,dibuja:DIBUJA,mimica:MIMICA,tararea:TARAREA}[k],t);
 const ops_=(v)=>[...Array(85)].map((_,i)=>`<option ${i+6==v?'selected':''}>${i+6}</option>`).join('');
 const edades=()=>`<b>Edades del grupo</b><div class="row edad"><label>De <select id="ea">${ops_(edad()[0])}</select></label><label>a <select id="eb">${ops_(edad()[1])}</select></label></div><p>Las preguntas se reparten para que nadie juegue con ventaja.</p>`;
 const ponEdades=()=>['#ea','#eb'].forEach(q=>{if($(q))$(q).onchange=()=>{const v=[+$('#ea').value,+$('#eb').value].sort((a,b)=>a-b);mem.set('edad',v);$('#ea').value=v[0];$('#eb').value=v[1]}});
@@ -127,7 +131,7 @@ const TIPOS={trivial:'Trivial',dibuja:'Dibujo',mimica:'Mímica',tabu:'Tabú',tar
 const TXT={
  mix:'Cada ronda trae una prueba distinta: preguntas, dibujo, mímica, tabú y canciones.',
  trivial:'Una persona lee la pregunta en voz alta y responde el equipo que tiene el turno.',
- dibuja:'Una persona dibuja en el móvil y su equipo adivina. Sin letras ni números.',
+ dibuja:'Una persona dibuja en el móvil y su equipo adivina. Van saliendo palabras durante 60 segundos.',
  tabu:'Una persona describe palabras a su equipo durante 60 segundos, sin decir las prohibidas.'};
 // Equipos fijos: los que el grupo ha elegido y guardado
 const fijos=()=>G?EQ.map((n,i)=>({n,j:G.j.filter(x=>G.e?.[x]==i+1)})).filter(t=>t.j.length):[];
@@ -138,8 +142,8 @@ function equipos(){limpia();let a=1;G.e=G.e||{};
   ve()}
 function reparte(n,pref){const T=[...Array(n)].map((_,i)=>({n:pref?pref+' '+(i+1):EQ[i],j:[]}));if(G)baraja(G.j).forEach((x,i)=>T[i%n].j.push(x));return T}
 const listas=T=>T.map(t=>`<div><b>${t.n}</b>: ${t.j.map(esc).join(', ')}</div>`).join('');
-function eligeMix(){pinta(`${top_('La gran mezcla')}<div class="mid"><h1>La gran mezcla</h1><p>Preguntas, dibujo, tabú, mímica y canciones, de dos a cuatro equipos.</p>
-  <button class="p" id="s">Un móvil por equipo, en directo</button><p>Cada equipo juega con el suyo y ve lo que hacen los demás.</p><button id="un">Un solo móvil para todos</button><p>Se pasa de equipo en equipo. Funciona sin cobertura.</p></div>`,{...X,'#s':()=>location.hash='mix/vivo','#un':()=>prepara('mix')})}
+function eligeModo(k){pinta(`${top_(JUEGOS[k][0])}<div class="mid"><h1>${JUEGOS[k][0]}</h1><p>${k=='mix'?'Preguntas, dibujo, tabú, mímica y canciones, de dos a cuatro equipos.':'Palabras secretas seguidas durante 60 segundos, de dos a cuatro equipos.'}</p>
+  <button class="p" id="s">Un móvil por equipo, en directo</button><p>${k=='mix'?'Cada equipo juega con el suyo y ve lo que hacen los demás.':'Un equipo dibuja y los demás lo ven en su móvil y escriben qué es. Quien acierta primero se lleva la palabra.'}</p><button id="un">Un solo móvil para todos</button><p>Se pasa de equipo en equipo. Funciona sin cobertura.</p></div>`,{...X,'#s':()=>location.hash=k+'/vivo','#un':()=>prepara(k)})}
 function prepara(k){
   const S={eq:2,np:k=='tabu'?3:6,cat:'Todo'},cats=['Todo',...new Set(TRIVIAL.map(q=>q[0]))],hay=()=>G&&G.j.length>=S.eq*2;let T,azar=fijos().length<2;
   const viejo=mem.get('p-'+k);if(!azar)S.eq=fijos().length;
@@ -155,7 +159,7 @@ function juega(P){
   const marc=t=>`<div class="pts">${T.map((e,i)=>`<span class="${i==t?'on':''}">${e.n} ${P.pts[i]}</span>`).join('')}</div>`;
   const turno=()=>{limpia();if(P.n>=tot)return fin();mem.set('p-'+k,P);
     const t=P.n%T.length,r=Math.floor(P.n/T.length),tipo=ord[r%ord.length];
-    if(tipo=='trivial')return pregunta(t);if(tipo=='vf')return verdad(t);if(tipo=='tabu')return rafaga(t,r);return prueba(t,r,tipo)};
+    if(tipo=='trivial')return pregunta(t);if(tipo=='vf')return verdad(t);if(tipo=='tabu')return rafaga(t,r);if(tipo=='dibuja')return dibujos(t,r);return prueba(t,r,tipo)};
   const salva=()=>mem.set('p-'+k,{...P,n:P.n+1});
   const sigue=()=>{P.n++;turno()};
   const cab=t=>`${top_('',`Turno ${P.n+1} de ${tot}`)}${marc(t)}`;
@@ -172,24 +176,30 @@ function juega(P){
     {...X,'#s':sigue,'[data-v]':(b,i)=>{const ok=(i==0)==!!q[1];if(ok){P.pts[t]++;pita(1040,.15)}else pita(200,.3);calma();salva();$('.pts').outerHTML=marc(t);$('#vf').hidden=true;$('#s').hidden=false;$('#r').innerHTML=`<div class="card"><h2>${ok?'¡Acierto!':'¡Fallo!'} Es ${q[1]?'verdadero':'falso'}</h2><p>${q[2]}</p></div>`}})}
   // Dibujo, mímica, tabú y tararea: una persona mira la carta y tiene 60 segundos
   function prueba(t,r,tipo){let c;
-    const todos=tipo=='tararea',regla={dibuja:'dibuja en el móvil. Sin letras ni números.',mimica:'hace mímica. Sin hablar ni hacer ruidos.',tabu:'describe la palabra sin decir las prohibidas.',tararea:'tararea la canción sin decir la letra. Adivinan todos los equipos.'}[tipo];
-    const nueva=()=>{c=tipo=='dibuja'?[saca('dibuja',DIBUJA)]:tipo=='mimica'?[saca('mimica',MIMICA)]:tipo=='tabu'?saca('tabu',TABU):saca('tararea',TARAREA)};
+    const todos=tipo=='tararea',regla={mimica:'hace mímica. Sin hablar ni hacer ruidos.',tabu:'describe la palabra sin decir las prohibidas.',tararea:'tararea la canción sin decir la letra. Adivinan todos los equipos.'}[tipo];
+    const nueva=()=>{c=tipo=='mimica'?[saca('mimica',MIMICA)]:tipo=='tabu'?saca('tabu',TABU):saca('tararea',TARAREA)};
     const carta=()=>`<div class="big">${c[0]}</div>${tipo=='tararea'?`<p>${c[1]}</p>`:tipo=='tabu'?`<div class="card"><b>Prohibido decir</b><p>${c.slice(1).join(', ')}</p></div>`:''}`;
     pinta(`${cab(t)}<span class="sello">${TIPOS[tipo]}</span><div class="mid"><h1>Turno de ${T[t].n}</h1><p><b>${quien(t,r)}</b> coge el móvil y ${regla}</p><div id="c" class="cen"></div></div><button id="ot" hidden>Cambiar la carta</button><button class="p" id="s">Ver la carta en secreto</button>`,
     {...X,'#ot':()=>{nueva();$('#c').innerHTML=carta();$('#ot').hidden=true},'#s':()=>{nueva();$('#c').innerHTML=carta();$('#ot').hidden=false;calma();$('#s').textContent='Empezar: 60 segundos';$('#s').onclick=va}});
     function va(){
-      if(tipo=='dibuja'){const col=['#111111','#d9001b','#0b5bd3','#0a8a3a','#ff9500'];
-        pinta(`${top_('',`Dibuja: ${T[t].n}`)}<div class="bar"><div></div></div><canvas class="lienzo" aria-label="Lienzo para dibujar"></canvas><div class="tinta">${col.map((x,i)=>`<button style="background:${x}" aria-pressed="${!i}" aria-label="${['Negro','Rojo','Azul','Verde','Naranja'][i]}"></button>`).join('')}</div><div class="row"><button id="bo">Borrar</button><button class="p" id="s">¡Listo!</button></div>`,
-        {...X,'#s':()=>fallo(),'.tinta button':(b,i)=>{ctx.strokeStyle=ctx.fillStyle=col[i];$$('.tinta button').forEach(o=>o.setAttribute('aria-pressed',o==b))},'#bo':()=>ctx.clearRect(0,0,cv.width,cv.height)});
-        const cv=$('.lienzo'),d=devicePixelRatio||1,R=cv.getBoundingClientRect();cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;const ctx=cv.getContext('2d');ctx.scale(d,d);ctx.lineWidth=5;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle=col[0];
-        let id=null,p;const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left-cv.clientLeft,e.clientY-b.top-cv.clientTop]};
-        cv.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;cv.setPointerCapture(id);p=pos(e);ctx.beginPath();ctx.arc(...p,2.5,0,7);ctx.fill()};
-        cv.onpointermove=e=>{if(e.pointerId!==id)return;for(const x of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const q=pos(x);ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();p=q}};
-        cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===id)id=null}}
-      else pinta(`${top_('',`${TIPOS[tipo]}: ${T[t].n}`)}<div class="bar"><div></div></div><div class="mid cen">${carta()}</div><button class="p" id="s">¡Listo!</button>`,{...X,'#s':()=>fallo()});
+      pinta(`${top_('',`${TIPOS[tipo]}: ${T[t].n}`)}<div class="bar"><div></div></div><div class="mid cen">${carta()}</div><button class="p" id="s">¡Listo!</button>`,{...X,'#s':()=>fallo()});
       cuenta(60,fallo)}
     function fallo(){limpia();const gana=i=>{if(i>=0){P.pts[i]++;pita(1040,.15)}sigue()};
       pinta(`${cab(t)}<div class="mid cen"><p>La respuesta era</p><div class="big">${c[0]}</div><h2>${todos?'¿Quién la ha adivinado?':'¿La han adivinado a tiempo?'}</h2></div><div class="ops">${todos?T.map(e=>`<button data-g>${e.n}</button>`).join(''):'<button class="ok" data-g>Sí, un punto</button>'}<button id="na">${todos?'Nadie':'No'}</button></div>`,{...X,'[data-g]':(b,i)=>gana(todos?i:t),'#na':()=>gana(-1)})}}
+  // Pictionary: palabras secretas seguidas durante 60 segundos. La palabra se tapa al empezar a dibujar
+  function dibujos(t,r){let n=0,w;const col=['#111111','#d9001b','#0b5bd3','#0a8a3a','#ff9500'];
+    pinta(`${cab(t)}<span class="sello">Dibujo</span><div class="mid"><h1>Turno de ${T[t].n}</h1><p><b>${quien(t,r)}</b> coge el móvil y dibuja todas las palabras que pueda en 60 segundos, sin letras ni números. Su equipo adivina.</p><p>Al tocar «Dibujar», la palabra se esconde y ya podéis mirar todos.</p></div><button class="p" id="s">Empezar: 60 segundos</button>`,{...X,'#s':()=>{
+      pinta(`${top_('','<span id="n"></span>')}<div class="bar"><div></div></div><div id="z" style="display:contents"></div>`,X);
+      const otra=()=>{w=saca('dibuja',DIBUJA);$('#n').textContent='Aciertos: '+n;$('#z').innerHTML=`<div class="mid cen"><p>Palabra secreta, solo para quien dibuja</p><div class="big">${w}</div></div><div class="row"><button id="no">Otra palabra</button><button class="p" id="di">Dibujar</button></div>`;$('#no').onclick=otra;$('#di').onclick=lienzo;calma(350)};
+      const lienzo=()=>{calma(350);$('#z').innerHTML=`<canvas class="lienzo" aria-label="Lienzo para dibujar"></canvas><div class="tinta">${col.map((x,i)=>`<button style="background:${x}" aria-pressed="${!i}" aria-label="${['Negro','Rojo','Azul','Verde','Naranja'][i]}"></button>`).join('')}</div><div class="row"><button id="bo">Borrar</button><button id="no">Pasar</button></div><button class="p" id="si">¡Acierto!</button>`;
+        const cv=$('.lienzo'),d=devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;const ctx=cv.getContext('2d');ctx.scale(d,d);ctx.lineWidth=5;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle=col[0];
+        $$('.tinta button').forEach((b,i)=>b.onclick=()=>{ctx.strokeStyle=ctx.fillStyle=col[i];$$('.tinta button').forEach(o=>o.setAttribute('aria-pressed',o==b))});
+        $('#bo').onclick=()=>ctx.clearRect(0,0,cv.width,cv.height);$('#no').onclick=otra;$('#si').onclick=()=>{n++;pita(1040,.1);confeti(16,.8);otra()};
+        let id=null,p;const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left-cv.clientLeft,e.clientY-b.top-cv.clientTop]};
+        cv.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;cv.setPointerCapture(id);p=pos(e);ctx.beginPath();ctx.arc(...p,2.5,0,7);ctx.fill()};
+        cv.onpointermove=e=>{if(e.pointerId!==id)return;for(const x of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const q=pos(x);ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();p=q}};
+        cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===id)id=null}};
+      otra();cuenta(60,()=>{P.pts[t]+=n;salva();pinta(`${cab(t)}<div class="mid cen"><h1>¡Tiempo!</h1><div class="big">${n} ${n==1?'acierto':'aciertos'}</div><p>La última era «${w}».</p></div><button class="p" id="s">Siguiente equipo</button>`,{...X,'#s':sigue});calma(1200)})}})}
   function rafaga(t,r){let n=0;
     pinta(`${cab(t)}<div class="mid"><h1>Turno de ${T[t].n}</h1><p><b>${quien(t,r)}</b> coge el móvil y describe las palabras. Alguien de otro equipo mira la pantalla y vigila.</p></div><button class="p" id="s">Empezar: 60 segundos</button>`,{...X,'#s':()=>{
       const carta=()=>{const c=saca('tabu',TABU);$('#c').innerHTML=`<div class="big">${c[0]}</div><div class="card"><b>Prohibido decir</b><h2 style="line-height:1.4;font-size:24px">${c.slice(1).join('<br>')}</h2></div>`;$('#n').textContent='Aciertos: '+n};
@@ -258,9 +268,9 @@ function duelo(){
   const mal=e=>{if(vivo()){const p=$('#e');if(p)p.textContent=e?.st==400?'Hay una versión nueva. Recarga la página y vuelve a entrar.':'No hay conexión ahora mismo. Vuelve a intentarlo.'}};
   const elige=()=>{limpia();if(!G.j.includes(yo))yo=null;
     pinta(`${top_('Duelo en directo')}<h1>Duelo en directo</h1>${reglas}<b>¿Quién eres?</b><div class="ops" style="grid-template-columns:1fr 1fr">${G.j.map(n=>`<button data-n class="${n==yo?'ok':''}">${esc(n)}</button>`).join('')}</div>
-    <b>¿Con quién vas?</b><div class="ops" style="grid-template-columns:1fr 1fr">${EQD.map((n,i)=>`<button data-q class="${i==eq?'ok':''}">${n}</button>`).join('')}</div><p>Los equipos puntúan con la media de sus móviles, así que da igual que no sean iguales. También podéis usar un solo móvil por equipo.</p><p id="e" role="status"></p><button class="p" id="s">Entrar en la sala</button>`,
+    <b>¿Con quién vas?</b><div class="ops" style="grid-template-columns:1fr 1fr">${EQD.map((n,i)=>`<button data-q class="${i==eq?'ok':''}">${n}</button>`).join('')}</div><p>Los equipos puntúan con la media de sus móviles, así que da igual que no sean iguales. También podéis usar un solo móvil por equipo.</p><p id="e" role="status"></p><button class="p" id="s">Entrar en la sala</button><button id="pi">Pictionary en directo, por equipos</button>`,
     {...X,'[data-n]':(b,i)=>{yo=G.j[i];$$('[data-n]').forEach(o=>o.className=o==b?'ok':'');if(G.e?.[yo]){eq=G.e[yo];$$('[data-q]').forEach((o,x)=>o.className=x==eq?'ok':'')}},'[data-q]':(b,i)=>{eq=i;$$('[data-q]').forEach(o=>o.className=o==b?'ok':'')},
-     '#s':async b=>{if(!yo)return $('#e').textContent='Toca primero tu nombre.';mem.set('yo',yo);mem.set('eq',eq);b.disabled=true;b.textContent='Entrando…';try{let d=await dapi({tipo:'entra',n:yo,eq,viejo});if(d.s.t0&&d.ahora>=+d.s.t0+(dura(d.s)-6)*1000)d=await dapi({tipo:'entra',n:yo,eq,viejo:d.s.id});if(vivo())d.s.t0?enMarcha(d):sala(d)}catch(e){b.disabled=false;b.textContent='Entrar en la sala';mal(e)}}})};
+     '#pi':()=>location.hash='dibuja/vivo','#s':async b=>{if(!yo)return $('#e').textContent='Toca primero tu nombre.';mem.set('yo',yo);mem.set('eq',eq);b.disabled=true;b.textContent='Entrando…';try{let d=await dapi({tipo:'entra',n:yo,eq,viejo});if(d.s.t0&&d.ahora>=+d.s.t0+(dura(d.s)-6)*1000)d=await dapi({tipo:'entra',n:yo,eq,viejo:d.s.id});if(vivo())d.s.t0?enMarcha(d):sala(d)}catch(e){b.disabled=false;b.textContent='Entrar en la sala';mal(e)}}})};
   function enMarcha(d){limpia();pinta(`${top_('Duelo en directo')}<div class="mid"><h1>Hay un duelo en marcha</h1><p>Podéis seguir con él o dejarlo y abrir una sala nueva para todos.</p><p id="e" role="status"></p></div><button id="nu">Dejarlo y abrir uno nuevo</button><button class="p" id="s">Entrar en el que hay</button>`,
     {...X,'#s':()=>corre(d.s),'#nu':async b=>{b.disabled=true;try{const n=await dapi({tipo:'entra',n:yo,eq,viejo:d.s.id});if(vivo())sala(n)}catch(e){b.disabled=false;mal(e)}}})}
   function sala(d){
@@ -286,7 +296,7 @@ function duelo(){
       if(f=='c')return pinta(`${top_('Duelo en directo')}<div class="mid cen"><h1>¡Preparados!</h1><div class="big" id="cu" style="font-size:110px">${Math.ceil(-el)}</div><p>Juegas como ${esc(yo)}, ${eq?'con '+EQD[eq]:'por libre'}.</p></div>`,X);
       if(f=='f'){limpia();if(M.i>=0)punto();return acaba()}
       const q=s.q[i],bien=q[6],ops=q.slice(2,6).filter(o=>o!='-'),cab=`${top_('',`${i+1} de ${n} · ${M.p} puntos`)}`;
-      if(f=='q'){pinta(`${cab}<div class="bar"><div></div></div><p>${esc(q[0])}</p><div class="mid"><div class="big" style="font-size:clamp(24px,7vw,34px)">${esc(q[1])}</div></div><div class="ops">${ops.map(o=>`<button data-o>${esc(o)}</button>`).join('')}</div><p id="e" role="status">&nbsp;</p>`,
+      if(f=='q'){q[0]=='Verdadero o falso'?visto_('vf',q[1]):visto_('tri2',q[1]);pinta(`${cab}<div class="bar"><div></div></div><p>${esc(q[0])}</p><div class="mid"><div class="big" style="font-size:clamp(24px,7vw,34px)">${esc(q[1])}</div></div><div class="ops">${ops.map(o=>`<button data-o>${esc(o)}</button>`).join('')}</div><p id="e" role="status">&nbsp;</p>`,
         {...X,'[data-o]':(b,j)=>{const t=(Date.now()+off-s.t0)/1000-i*PASO;if(M.i>=i||t>SEG)return;const ok=j==bien,g=ok?80+Math.round(20*(1-t/SEG)):0;M={...M,i,sel:j,g,p:M.p+g,ok:M.ok+ok};mem.set('du',M);marca();punto()}});
         const marca=()=>{$$('[data-o]').forEach((o,x)=>{o.disabled=true;if(x==M.sel){o.style.background='var(--ink)';o.style.color='#fff'}});$('#e').textContent='Respuesta enviada. A esperar a los demás.'};if(M.i==i)marca();return}
       const mia=M.i==i,ac=mia&&M.sel==bien;if(ac)confeti(26,1);if(mia)pita(ac?1040:200,.2);else{M={...M,i,sel:-1,g:0};mem.set('du',M);punto()}

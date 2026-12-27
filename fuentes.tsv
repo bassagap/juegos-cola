@@ -1,0 +1,445 @@
+tipo	texto	fuente
+TRIVIAL	¿Qué emperador romano levantó un muro en el norte de Inglaterra?	https://es.wikipedia.org/wiki/Muro_de_Adriano
+TRIVIAL	¿Qué general cartaginés cruzó los Alpes con elefantes?	https://es.wikipedia.org/wiki/An%C3%ADbal
+TRIVIAL	¿Qué epidemia arrasó Europa a mediados del siglo XIV?	https://es.wikipedia.org/wiki/Peste_negra
+TRIVIAL	¿En qué año estalló la Revolución francesa?	https://es.wikipedia.org/wiki/Revoluci%C3%B3n_francesa
+TRIVIAL	¿Qué fortaleza asaltaron los parisinos en julio de 1789?	https://es.wikipedia.org/wiki/Toma_de_la_Bastilla
+TRIVIAL	¿En qué isla murió Napoleón?	https://es.wikipedia.org/wiki/Napole%C3%B3n_Bonaparte
+TRIVIAL	¿Qué rey de Inglaterra tuvo seis esposas?	https://es.wikipedia.org/wiki/Enrique_VIII_de_Inglaterra
+TRIVIAL	¿Quién fue el primer presidente de Estados Unidos?	https://es.wikipedia.org/wiki/George_Washington
+TRIVIAL	¿A qué presidente estadounidense dispararon en un teatro?	https://es.wikipedia.org/wiki/Asesinato_de_Abraham_Lincoln
+TRIVIAL	¿Qué rey mandó construir el monasterio de El Escorial?	https://es.wikipedia.org/wiki/Real_Monasterio_de_San_Lorenzo_de_El_Escorial
+TRIVIAL	¿A qué rey francés llamaban «el Rey Sol»?	https://es.wikipedia.org/wiki/Luis_XIV_de_Francia
+TRIVIAL	¿En qué ciudad se aprobó la Constitución española de 1812?	https://es.wikipedia.org/wiki/Constituci%C3%B3n_espa%C3%B1ola_de_1812
+TRIVIAL	¿En qué batalla murió el almirante Nelson?	https://es.wikipedia.org/wiki/Horatio_Nelson
+TRIVIAL	¿Qué imperio fundó Gengis Kan?	https://es.wikipedia.org/wiki/Gengis_Kan
+TRIVIAL	¿En qué ciudad mataron al archiduque Francisco Fernando?	https://es.wikipedia.org/wiki/Atentado_de_Sarajevo
+TRIVIAL	¿En qué región francesa fue el desembarco del Día D?	https://es.wikipedia.org/wiki/Batalla_de_Normand%C3%ADa
+TRIVIAL	¿Qué base estadounidense atacó Japón en diciembre de 1941?	https://es.wikipedia.org/wiki/Ataque_a_Pearl_Harbor
+TRIVIAL	¿Quién fue el último zar de Rusia?	https://es.wikipedia.org/wiki/Nicol%C3%A1s_II_de_Rusia
+TRIVIAL	¿Qué político británico ofreció «sangre, sudor y lágrimas»?	https://es.wikipedia.org/wiki/Sangre,_esfuerzo,_l%C3%A1grimas_y_sudor
+TRIVIAL	¿Quién encabezó en la India la Marcha de la Sal?	https://es.wikipedia.org/wiki/Marcha_de_la_sal
+TRIVIAL	¿Quién se negó a ceder su asiento de autobús en 1955?	https://es.wikipedia.org/wiki/Rosa_Parks
+TRIVIAL	¿De qué país fue presidente Nelson Mandela?	https://es.wikipedia.org/wiki/Nelson_Mandela
+TRIVIAL	¿Qué piedra fue clave para descifrar los jeroglíficos?	https://es.wikipedia.org/wiki/Piedra_de_Rosetta
+TRIVIAL	¿Qué tumba de faraón encontró Howard Carter en 1922?	https://es.wikipedia.org/wiki/Howard_Carter
+TRIVIAL	¿Quién dirigió la primera expedición que llegó al Polo Sur?	https://es.wikipedia.org/wiki/Roald_Amundsen
+TRIVIAL	¿Qué viajero veneciano conoció la corte de Kublai Kan?	https://es.wikipedia.org/wiki/Marco_Polo
+TRIVIAL	¿A quién llamaban «la Doncella de Orleans»?	https://es.wikipedia.org/wiki/Juana_de_Arco
+TRIVIAL	¿En qué año murió Franco?	https://es.wikipedia.org/wiki/Francisco_Franco
+TRIVIAL	¿Qué ministro se bañó en Palomares en 1966?	https://es.wikipedia.org/wiki/Incidente_de_Palomares
+TRIVIAL	¿Qué sindicato polaco lideró Lech Walesa?	https://es.wikipedia.org/wiki/Lech_Wa%C5%82%C4%99sa
+TRIVIAL	¿Qué escándalo hizo dimitir al presidente Nixon?	https://es.wikipedia.org/wiki/Esc%C3%A1ndalo_Watergate
+TRIVIAL	¿En qué país fue la Revolución de los Claveles?	https://es.wikipedia.org/wiki/Revoluci%C3%B3n_de_los_Claveles
+TRIVIAL	¿Qué dirigente soviético impulsó la perestroika?	https://es.wikipedia.org/wiki/Perestroika
+TRIVIAL	¿Qué aceite adulterado causó una intoxicación masiva en 1981?	https://es.wikipedia.org/wiki/Enfermedad_del_aceite_t%C3%B3xico_de_colza
+TRIVIAL	¿Frente a qué costa se hundió el petrolero «Prestige»?	https://es.wikipedia.org/wiki/Desastre_del_Prestige
+TRIVIAL	¿Cómo llamaban a Margaret Thatcher?	https://es.wikipedia.org/wiki/Margaret_Thatcher
+TRIVIAL	¿En qué ciudad china se detectaron los primeros casos de covid?	https://es.wikipedia.org/wiki/Pandemia_de_COVID-19
+TRIVIAL	¿Qué joven sueca empezó una huelga escolar por el clima en 2018?	https://es.wikipedia.org/wiki/Greta_Thunberg
+TRIVIAL	¿En qué plaza de Madrid acamparon los del 15-M?	https://es.wikipedia.org/wiki/Movimiento_15-M
+TRIVIAL	¿Cuántos mineros rescataron en Chile en 2010 tras 69 días?	https://es.wikipedia.org/wiki/Rescate_de_la_mina_San_Jos%C3%A9
+TRIVIAL	¿En qué país quedó atrapado en una cueva un equipo infantil en 2018?	https://es.wikipedia.org/wiki/Rescate_de_la_cueva_Tham_Luang
+TRIVIAL	¿De qué país es Malala, premio Nobel de la Paz?	https://es.wikipedia.org/wiki/Malala_Yousafzai
+TRIVIAL	¿Con qué actriz de la serie «Suits» se casó el príncipe Harry?	https://es.wikipedia.org/wiki/Meghan_Markle
+TRIVIAL	¿En qué mes de 2025 fue el gran apagón de España y Portugal?	https://es.wikipedia.org/wiki/Apag%C3%B3n_en_la_pen%C3%ADnsula_ib%C3%A9rica_de_2025
+TRIVIAL	¿Qué construían en Egipto para enterrar a faraones como Keops?	https://es.wikipedia.org/wiki/Gran_Pir%C3%A1mide_de_Guiza
+TRIVIAL	¿Cuál de estos barcos iba en el primer viaje de Colón?	https://es.wikipedia.org/wiki/Primer_viaje_de_Col%C3%B3n
+TRIVIAL	¿Cómo se llamaban los antiguos guerreros de Japón?	https://es.wikipedia.org/wiki/Samur%C3%A1i
+TRIVIAL	¿Cómo se llama la escritura con dibujos del antiguo Egipto?	https://es.wikipedia.org/wiki/Jerogl%C3%ADficos_egipcios
+TRIVIAL	¿En qué cueva de Cantabria hay bisontes prehistóricos pintados?	https://es.wikipedia.org/wiki/Cueva_de_Altamira
+TRIVIAL	¿Cuál es el río más largo de la península ibérica?	https://es.wikipedia.org/wiki/Tajo
+TRIVIAL	¿En qué ciudad tiene su sede el Gobierno de Suiza?	https://es.wikipedia.org/wiki/Berna
+TRIVIAL	¿Cuál es la capital de Noruega?	https://es.wikipedia.org/wiki/Oslo
+TRIVIAL	¿Cuál es la capital de Polonia?	https://es.wikipedia.org/wiki/Varsovia
+TRIVIAL	¿Cuál es la capital de Kenia?	https://es.wikipedia.org/wiki/Nairobi
+TRIVIAL	¿Cuál es el lago más profundo del mundo?	https://es.wikipedia.org/wiki/Lago_Baikal
+TRIVIAL	¿En qué país está la antigua ciudad de Petra?	https://es.wikipedia.org/wiki/Petra
+TRIVIAL	¿En qué isla está el volcán Etna?	https://es.wikipedia.org/wiki/Etna
+TRIVIAL	¿A qué cordillera pertenece el Everest?	https://es.wikipedia.org/wiki/Monte_Everest
+TRIVIAL	¿Cuál es la montaña más alta de América?	https://es.wikipedia.org/wiki/Aconcagua
+TRIVIAL	¿Qué estrecho separa España de Marruecos?	https://es.wikipedia.org/wiki/Estrecho_de_Gibraltar
+TRIVIAL	¿Qué estrecho separa Alaska de Siberia?	https://es.wikipedia.org/wiki/Estrecho_de_Bering
+TRIVIAL	¿Qué canal ahorra a los barcos rodear Sudamérica?	https://es.wikipedia.org/wiki/Canal_de_Panam%C3%A1
+TRIVIAL	¿Qué río atraviesa París?	https://es.wikipedia.org/wiki/R%C3%ADo_Sena
+TRIVIAL	¿Qué río atraviesa Roma?	https://es.wikipedia.org/wiki/T%C3%ADber
+TRIVIAL	¿En qué provincia está Mérida, la capital extremeña?	https://es.wikipedia.org/wiki/M%C3%A9rida_(Espa%C3%B1a)
+TRIVIAL	¿De qué provincia es capital Vitoria?	https://es.wikipedia.org/wiki/Vitoria
+TRIVIAL	¿A qué comunidad autónoma pertenece Albacete?	https://es.wikipedia.org/wiki/Albacete
+TRIVIAL	¿En qué ciudad cruza un acueducto romano la plaza del Azoguejo?	https://es.wikipedia.org/wiki/Acueducto_de_Segovia
+TRIVIAL	¿En qué provincia está el cabo de Gata?	https://es.wikipedia.org/wiki/Cabo_de_Gata
+TRIVIAL	¿En qué isla canaria está el parque de Garajonay?	https://es.wikipedia.org/wiki/Parque_nacional_de_Garajonay
+TRIVIAL	¿Cuál es el pico más alto de la península ibérica?	https://es.wikipedia.org/wiki/Mulhac%C3%A9n
+TRIVIAL	¿En qué provincia está el delta del Ebro?	https://es.wikipedia.org/wiki/Parque_natural_del_Delta_del_Ebro
+TRIVIAL	¿Cuál es la isla más grande de las Baleares?	https://es.wikipedia.org/wiki/Mallorca
+TRIVIAL	¿Cuál es la moneda de Suiza?	https://es.wikipedia.org/wiki/Franco_suizo
+TRIVIAL	¿Cómo se llama hoy Constantinopla?	https://es.wikipedia.org/wiki/Constantinopla
+TRIVIAL	¿Cómo se llamaba antes Ciudad Ho Chi Minh?	https://es.wikipedia.org/wiki/Ciudad_Ho_Chi_Minh
+TRIVIAL	¿Qué país se llamaba antes Ceilán?	https://es.wikipedia.org/wiki/Sri_Lanka
+TRIVIAL	¿Qué país se llamaba antes Alto Volta?	https://es.wikipedia.org/wiki/Burkina_Faso
+TRIVIAL	¿Qué ciudad era la capital de Yugoslavia?	https://es.wikipedia.org/wiki/Belgrado
+TRIVIAL	¿Qué moneda usaba Portugal antes del euro?	https://es.wikipedia.org/wiki/Escudo_portugu%C3%A9s
+TRIVIAL	¿Cómo se llama hoy la antigua provincia de Santander?	https://es.wikipedia.org/wiki/Cantabria
+TRIVIAL	¿A qué país pertenece la isla de Santorini?	https://es.wikipedia.org/wiki/Santorini
+TRIVIAL	¿En qué país están las ruinas mayas de Tulum?	https://es.wikipedia.org/wiki/Tulum
+TRIVIAL	¿En qué ciudad está el rascacielos Burj Khalifa?	https://es.wikipedia.org/wiki/Burj_Khalifa
+TRIVIAL	¿En qué país están los pueblos de Cinque Terre?	https://es.wikipedia.org/wiki/Cinque_Terre
+TRIVIAL	¿En qué país está la región de Capadocia?	https://es.wikipedia.org/wiki/Capadocia
+TRIVIAL	¿A qué país pertenece la isla de Phuket?	https://es.wikipedia.org/wiki/Provincia_de_Phuket
+TRIVIAL	¿De qué color son las casas de Chefchaouen, en Marruecos?	https://es.wikipedia.org/wiki/Chauen
+TRIVIAL	¿En qué país está el pueblo de Hallstatt, junto a un lago?	https://es.wikipedia.org/wiki/Hallstatt
+TRIVIAL	¿Cuál es la capital de Islandia?	https://es.wikipedia.org/wiki/Reikiavik
+TRIVIAL	¿En qué país está el Taj Mahal?	https://es.wikipedia.org/wiki/Taj_Mahal
+TRIVIAL	¿En qué país está el monte Fuji?	https://es.wikipedia.org/wiki/Monte_Fuji
+TRIVIAL	¿Qué ciudad italiana es famosa por sus góndolas?	https://es.wikipedia.org/wiki/G%C3%B3ndola
+TRIVIAL	¿Qué idioma hablan en Brasil?	https://es.wikipedia.org/wiki/Brasil
+TRIVIAL	¿Qué país tiene un círculo rojo sobre blanco en la bandera?	https://es.wikipedia.org/wiki/Bandera_de_Jap%C3%B3n
+TRIVIAL	¿Qué mar baña las playas de Valencia?	https://es.wikipedia.org/wiki/Valencia
+TRIVIAL	¿Quién pintó «El jardín de las delicias»?	https://es.wikipedia.org/wiki/El_jard%C3%ADn_de_las_delicias
+TRIVIAL	¿Quién pintó «La joven de la perla»?	https://es.wikipedia.org/wiki/La_joven_de_la_perla
+TRIVIAL	¿Quién pintó «El nacimiento de Venus», con una gran concha?	https://es.wikipedia.org/wiki/El_nacimiento_de_Venus_(Botticelli)
+TRIVIAL	¿Quién pintó «El 3 de mayo en Madrid», con los fusilamientos?	https://es.wikipedia.org/wiki/El_3_de_mayo_en_Madrid
+TRIVIAL	¿De quién son los relojes blandos de un famoso cuadro?	https://es.wikipedia.org/wiki/La_persistencia_de_la_memoria
+TRIVIAL	¿Quién esculpió «El pensador»?	https://es.wikipedia.org/wiki/El_pensador
+TRIVIAL	¿Quién pintó «El entierro del conde de Orgaz»?	https://es.wikipedia.org/wiki/El_entierro_del_conde_de_Orgaz
+TRIVIAL	¿Quién pintó «Las señoritas de Avignon»?	https://es.wikipedia.org/wiki/Las_se%C3%B1oritas_de_Avignon
+TRIVIAL	¿Qué arquitecto diseñó el Guggenheim de Bilbao?	https://es.wikipedia.org/wiki/Museo_Guggenheim_Bilbao
+TRIVIAL	¿De qué país era la pintora Frida Kahlo?	https://es.wikipedia.org/wiki/Frida_Kahlo
+TRIVIAL	¿De qué marca eran las latas de sopa de Andy Warhol?	https://es.wikipedia.org/wiki/Latas_de_sopa_Campbell
+TRIVIAL	¿De qué país es príncipe Hamlet?	https://es.wikipedia.org/wiki/Hamlet
+TRIVIAL	¿Quién escribió «Frankenstein»?	https://es.wikipedia.org/wiki/Frankenstein_o_El_moderno_Prometeo
+TRIVIAL	¿Quién escribió la novela «Drácula»?	https://es.wikipedia.org/wiki/Dr%C3%A1cula
+TRIVIAL	¿Qué escritora creó al detective Hércules Poirot?	https://es.wikipedia.org/wiki/H%C3%A9rcules_Poirot
+TRIVIAL	¿Quién escribió «La metamorfosis», con un hombre hecho insecto?	https://es.wikipedia.org/wiki/La_metamorfosis
+TRIVIAL	¿En qué novela de George Orwell vigila el Gran Hermano?	https://es.wikipedia.org/wiki/1984_(novela)
+TRIVIAL	¿Quién escribió «Los miserables»?	https://es.wikipedia.org/wiki/Los_miserables
+TRIVIAL	¿Quién escribió «Orgullo y prejuicio»?	https://es.wikipedia.org/wiki/Orgullo_y_prejuicio
+TRIVIAL	¿Quién escribió «Crimen y castigo»?	https://es.wikipedia.org/wiki/Crimen_y_castigo
+TRIVIAL	¿Quién escribió «La Regenta»?	https://es.wikipedia.org/wiki/La_Regenta
+TRIVIAL	¿Quién escribió «Fuenteovejuna»?	https://es.wikipedia.org/wiki/Fuenteovejuna
+TRIVIAL	¿Quién escribió «La sombra del viento»?	https://es.wikipedia.org/wiki/La_sombra_del_viento
+TRIVIAL	¿Qué escondía el caballo de Troya?	https://es.wikipedia.org/wiki/Caballo_de_Troya
+TRIVIAL	¿Quién escribió «Los santos inocentes»?	https://es.wikipedia.org/wiki/Los_santos_inocentes_(novela)
+TRIVIAL	¿Quién escribió el poemario «Campos de Castilla»?	https://es.wikipedia.org/wiki/Campos_de_Castilla
+TRIVIAL	¿Quién escribió «Nada», el primer premio Nadal?	https://es.wikipedia.org/wiki/Nada_(novela)
+TRIVIAL	¿Quién escribió «Luces de bohemia»?	https://es.wikipedia.org/wiki/Luces_de_bohemia
+TRIVIAL	¿Quién dibujaba a Mafalda?	https://es.wikipedia.org/wiki/Mafalda
+TRIVIAL	¿Qué dibujante creó a Zipi y Zape?	https://es.wikipedia.org/wiki/Zipi_y_Zape
+TRIVIAL	¿Quién escribió «Los pilares de la Tierra»?	https://es.wikipedia.org/wiki/Los_pilares_de_la_Tierra
+TRIVIAL	¿Qué tebeo de Víctor Mora transcurre en la Edad Media?	https://es.wikipedia.org/wiki/El_Capit%C3%A1n_Trueno
+TRIVIAL	¿Quién escribió la saga «Crepúsculo»?	https://es.wikipedia.org/wiki/Crep%C3%BAsculo_(serie)
+TRIVIAL	¿Quién escribió «Bajo la misma estrella»?	https://es.wikipedia.org/wiki/Bajo_la_misma_estrella
+TRIVIAL	¿Quién escribió la saga en la que se basa «Juego de tronos»?	https://es.wikipedia.org/wiki/Canci%C3%B3n_de_hielo_y_fuego
+TRIVIAL	¿Quién dibuja el manga «One Piece»?	https://es.wikipedia.org/wiki/One_Piece
+TRIVIAL	¿Quién creó «Dragon Ball»?	https://es.wikipedia.org/wiki/Dragon_Ball
+TRIVIAL	¿Quién es la autora del cómic «Heartstopper»?	https://es.wikipedia.org/wiki/Heartstopper
+TRIVIAL	¿Cómo se llama el caballo de don Quijote?	https://es.wikipedia.org/wiki/Rocinante
+TRIVIAL	¿Qué le crece a Pinocho cuando miente?	https://es.wikipedia.org/wiki/Pinocho
+TRIVIAL	¿A quién se le cae un zapato al salir del baile?	https://es.wikipedia.org/wiki/La_Cenicienta
+TRIVIAL	¿Cómo se llama el perrito de Obélix?	https://es.wikipedia.org/wiki/Ideafix
+TRIVIAL	¿Qué gas sueltan las plantas al hacer la fotosíntesis?	https://es.wikipedia.org/wiki/Fotos%C3%ADntesis
+TRIVIAL	¿Cuántas patas tiene un insecto?	https://es.wikipedia.org/wiki/Insecta
+TRIVIAL	¿Qué planeta es famoso por sus grandes anillos?	https://es.wikipedia.org/wiki/Saturno_(planeta)
+TRIVIAL	¿De qué árbol son las hojas que come el koala?	https://es.wikipedia.org/wiki/Phascolarctos_cinereus
+TRIVIAL	¿En qué galaxia vivimos?	https://es.wikipedia.org/wiki/V%C3%ADa_L%C3%A1ctea
+TRIVIAL	¿Qué órgano produce la insulina?	https://es.wikipedia.org/wiki/Insulina
+TRIVIAL	¿Qué metal es líquido a temperatura ambiente?	https://es.wikipedia.org/wiki/Mercurio_(elemento)
+TRIVIAL	¿Qué vitamina fabrica la piel cuando nos da el sol?	https://es.wikipedia.org/wiki/Vitamina_D
+TRIVIAL	¿De qué elemento está hecho un diamante?	https://es.wikipedia.org/wiki/Diamante
+TRIVIAL	¿Cuántos cromosomas tiene normalmente una célula humana?	https://es.wikipedia.org/wiki/Cromosoma
+TRIVIAL	¿Qué naturalista escribió «El origen de las especies»?	https://es.wikipedia.org/wiki/El_origen_de_las_especies
+TRIVIAL	¿Qué mide la escala de Mohs?	https://es.wikipedia.org/wiki/Escalas_de_dureza
+TRIVIAL	¿En qué parte del cuerpo está el hueso llamado estribo?	https://es.wikipedia.org/wiki/Estribo_(anatom%C3%ADa)
+TRIVIAL	¿De qué familia de animales es la orca?	https://es.wikipedia.org/wiki/Orcinus_orca
+TRIVIAL	¿Qué tipo de nave diseñó Isaac Peral?	https://es.wikipedia.org/wiki/Isaac_Peral
+TRIVIAL	¿Qué células estudió Santiago Ramón y Cajal?	https://es.wikipedia.org/wiki/Santiago_Ram%C3%B3n_y_Cajal
+TRIVIAL	¿Cómo se llamaba la primera oveja clonada?	https://es.wikipedia.org/wiki/Oveja_Dolly
+TRIVIAL	¿Qué mamífero pone huevos?	https://es.wikipedia.org/wiki/Ornithorhynchus_anatinus
+TRIVIAL	¿Cómo se llama el miedo a los espacios cerrados?	https://es.wikipedia.org/wiki/Claustrofobia
+TRIVIAL	¿Qué escala mide la acidez de un líquido?	https://es.wikipedia.org/wiki/PH
+TRIVIAL	¿Qué bioquímico español ganó el Nobel de Medicina en 1959?	https://es.wikipedia.org/wiki/Severo_Ochoa
+TRIVIAL	¿Qué aparato volador inventó Juan de la Cierva?	https://es.wikipedia.org/wiki/Juan_de_la_Cierva
+TRIVIAL	¿Cómo se llamaba la perra que viajó al espacio en 1957?	https://es.wikipedia.org/wiki/Laika
+TRIVIAL	¿Qué cirujano hizo el primer trasplante de corazón humano?	https://es.wikipedia.org/wiki/Christiaan_Barnard
+TRIVIAL	¿Qué enfermedad se declaró erradicada en 1980?	https://es.wikipedia.org/wiki/Viruela
+TRIVIAL	¿Cómo se llamó el primer satélite artificial?	https://es.wikipedia.org/wiki/Sputnik_1
+TRIVIAL	¿Qué misión llevó a los primeros humanos a pisar la Luna?	https://es.wikipedia.org/wiki/Apolo_11
+TRIVIAL	¿Cómo se llamaba el helicóptero que la NASA hizo volar en Marte?	https://es.wikipedia.org/wiki/Mars_Helicopter_Ingenuity
+TRIVIAL	¿Qué partícula confirmó el CERN en 2012?	https://es.wikipedia.org/wiki/Bos%C3%B3n_de_Higgs
+TRIVIAL	¿A qué técnica llaman «tijeras genéticas»?	https://es.wikipedia.org/wiki/CRISPR
+TRIVIAL	¿Qué hormona regula el sueño y se vende en gominolas?	https://es.wikipedia.org/wiki/Melatonina
+TRIVIAL	¿Qué material es una lámina de carbono de un átomo de grosor?	https://es.wikipedia.org/wiki/Grafeno
+TRIVIAL	¿Qué empresa fabrica el cohete Falcon 9?	https://es.wikipedia.org/wiki/Falcon_9
+TRIVIAL	¿Qué molécula usa la vacuna de Pfizer contra la covid?	https://es.wikipedia.org/wiki/Vacuna_de_Pfizer-BioNTech_contra_la_COVID-19
+TRIVIAL	¿Qué rover de la NASA aterrizó en Marte en 2021?	https://es.wikipedia.org/wiki/Perseverance
+TRIVIAL	¿Cómo se llama el muñeco de nieve de «Frozen»?	https://es.wikipedia.org/wiki/Frozen_(pel%C3%ADcula_de_2013)
+TRIVIAL	¿Cómo se llama el niño que dirige la «Patrulla Canina»?	https://es.wikipedia.org/wiki/PAW_Patrol
+TRIVIAL	¿En qué ciudad ocurre «Ratatouille»?	https://es.wikipedia.org/wiki/Ratatouille_(pel%C3%ADcula)
+TRIVIAL	¿Qué hace volar la casa del abuelo de «Up»?	https://es.wikipedia.org/wiki/Up
+TRIVIAL	¿Qué instrumento toca Lisa Simpson?	https://es.wikipedia.org/wiki/Lisa_Simpson
+TRIVIAL	¿Quién dirigió «Mujeres al borde de un ataque de nervios»?	https://es.wikipedia.org/wiki/Mujeres_al_borde_de_un_ataque_de_nervios
+TRIVIAL	¿Qué actor protagoniza «Mar adentro»?	https://es.wikipedia.org/wiki/Mar_adentro
+TRIVIAL	¿Qué actriz hace de Amaia en «Ocho apellidos vascos»?	https://es.wikipedia.org/wiki/Ocho_apellidos_vascos
+TRIVIAL	¿En qué barrio viven los Alcántara en «Cuéntame»?	https://es.wikipedia.org/wiki/Cu%C3%A9ntame_c%C3%B3mo_pas%C3%B3
+TRIVIAL	¿Quién hacía de Diego en «Los Serrano»?	https://es.wikipedia.org/wiki/Los_Serrano
+TRIVIAL	¿Quién dirigió «Viridiana»?	https://es.wikipedia.org/wiki/Viridiana
+TRIVIAL	¿Quién dirigió «El día de la bestia»?	https://es.wikipedia.org/wiki/El_d%C3%ADa_de_la_bestia
+TRIVIAL	¿Quién dirigió «El laberinto del fauno»?	https://es.wikipedia.org/wiki/El_laberinto_del_fauno
+TRIVIAL	¿A qué deporte juega el equipo de «Campeones», de 2018?	https://es.wikipedia.org/wiki/Campeones_(pel%C3%ADcula)
+TRIVIAL	¿Cómo se llaman las hormigas de «El hormiguero»?	https://es.wikipedia.org/wiki/El_hormiguero
+TRIVIAL	¿Quién hace de Vito Corleone en «El padrino», de 1972?	https://es.wikipedia.org/wiki/El_padrino_(pel%C3%ADcula)
+TRIVIAL	¿Quién dirigió «Pulp Fiction»?	https://es.wikipedia.org/wiki/Pulp_Fiction
+TRIVIAL	¿Quién dirigió «La sociedad de la nieve»?	https://es.wikipedia.org/wiki/La_sociedad_de_la_nieve
+TRIVIAL	¿En qué luna viven los na'vi de «Avatar»?	https://es.wikipedia.org/wiki/Avatar_(pel%C3%ADcula)
+TRIVIAL	¿Qué policía torpe protagoniza la saga de Santiago Segura?	https://es.wikipedia.org/wiki/Torrente,_el_brazo_tonto_de_la_ley
+TRIVIAL	¿Quién dirigió «Tesis», de 1996?	https://es.wikipedia.org/wiki/Tesis_(pel%C3%ADcula)
+TRIVIAL	¿Qué actriz hacía de Sole en «7 vidas»?	https://es.wikipedia.org/wiki/7_vidas
+TRIVIAL	¿Quién hacía de Lourdes en «Farmacia de guardia»?	https://es.wikipedia.org/wiki/Farmacia_de_guardia_(serie_de_televisi%C3%B3n)
+TRIVIAL	¿Quién hace de Azarías en «Los santos inocentes»?	https://es.wikipedia.org/wiki/Los_santos_inocentes_(pel%C3%ADcula)
+TRIVIAL	¿Quién se queda encerrado en «La cabina», de 1972?	https://es.wikipedia.org/wiki/La_cabina
+TRIVIAL	¿Quién dirigió «Volver a empezar», ganadora del Óscar?	https://es.wikipedia.org/wiki/Volver_a_empezar
+TRIVIAL	¿Quién presentaba el debate «La clave»?	https://es.wikipedia.org/wiki/La_clave
+TRIVIAL	¿Con quién presentaba Ana Obregón «¿Qué apostamos?»?	https://es.wikipedia.org/wiki/%C2%BFQu%C3%A9_apostamos%3F
+TRIVIAL	¿Cómo se llama el mono de Pippi Calzaslargas?	https://es.wikipedia.org/wiki/Pippi_L%C3%A5ngstrump
+TRIVIAL	¿A qué país viaja Marco en busca de su madre?	https://es.wikipedia.org/wiki/Marco,_de_los_Apeninos_a_los_Andes
+TRIVIAL	¿Quién dirigió «Psicosis», de 1960?	https://es.wikipedia.org/wiki/Psicosis_(pel%C3%ADcula)
+TRIVIAL	¿Cómo se llama la urbanización de «La que se avecina»?	https://es.wikipedia.org/wiki/La_que_se_avecina
+TRIVIAL	¿Qué actriz hace de reportera en «REC»?	https://es.wikipedia.org/wiki/REC_(pel%C3%ADcula)
+TRIVIAL	¿Quién hace de Paul Atreides en «Dune», de 2021?	https://es.wikipedia.org/wiki/Dune_(pel%C3%ADcula_de_2021)
+TRIVIAL	¿Quién hace de Joel en la serie «The Last of Us»?	https://es.wikipedia.org/wiki/The_Last_of_Us_(serie_de_televisi%C3%B3n)
+TRIVIAL	¿Qué asignatura da el profesor de «Merlí»?	https://es.wikipedia.org/wiki/Merl%C3%AD
+TRIVIAL	¿Quién hace del vampiro Edward en «Crepúsculo»?	https://es.wikipedia.org/wiki/Crep%C3%BAsculo_(pel%C3%ADcula_de_2008)
+TRIVIAL	¿Quién hace de Paquita Salas?	https://es.wikipedia.org/wiki/Paquita_Salas
+TRIVIAL	¿Quiénes crearon la serie «Veneno»?	https://es.wikipedia.org/wiki/Veneno_(serie_de_televisi%C3%B3n)
+TRIVIAL	¿Qué vende la empresa de la serie «The Office» de EE. UU.?	https://es.wikipedia.org/wiki/The_Office
+TRIVIAL	¿Cuántas cuerdas tiene una guitarra española?	https://es.wikipedia.org/wiki/Guitarra
+TRIVIAL	¿De qué familia de instrumentos es el tambor?	https://es.wikipedia.org/wiki/Tambor
+TRIVIAL	¿Con qué se frotan las cuerdas del violín?	https://es.wikipedia.org/wiki/Viol%C3%ADn
+TRIVIAL	¿Qué grupo canta «Chica de ayer»?	https://es.wikipedia.org/wiki/Chica_de_ayer
+TRIVIAL	¿Qué grupo grabó «A quién le importa» en los 80?	https://es.wikipedia.org/wiki/%C2%BFA_qui%C3%A9n_le_importa%3F
+TRIVIAL	¿Quién canta «Cadillac solitario»?	https://es.wikipedia.org/wiki/Cadillac_solitario
+TRIVIAL	¿Qué grupo canta «Entre dos tierras»?	https://es.wikipedia.org/wiki/Entre_dos_tierras
+TRIVIAL	¿Quién canta «19 días y 500 noches»?	https://es.wikipedia.org/wiki/19_d%C3%ADas_y_500_noches
+TRIVIAL	¿Quién canta «Corazón partío»?	https://es.wikipedia.org/wiki/Coraz%C3%B3n_part%C3%ADo
+TRIVIAL	¿Qué dúo canta «Por la raja de tu falda»?	https://es.wikipedia.org/wiki/Estopa_(%C3%A1lbum)
+TRIVIAL	¿Qué grupo canta «Rosas», de 2003?	https://es.wikipedia.org/wiki/Rosas_(canci%C3%B3n)
+TRIVIAL	¿Quiénes cantan «Aserejé»?	https://es.wikipedia.org/wiki/Aserej%C3%A9
+TRIVIAL	¿Quién ganó la primera edición de «Operación Triunfo»?	https://es.wikipedia.org/wiki/Operaci%C3%B3n_Triunfo_(Espa%C3%B1a)
+TRIVIAL	¿Qué instrumento tocaba Paco de Lucía?	https://es.wikipedia.org/wiki/Paco_de_Luc%C3%ADa
+TRIVIAL	¿Quién compuso el «Concierto de Aranjuez»?	https://es.wikipedia.org/wiki/Concierto_de_Aranjuez
+TRIVIAL	¿Quién compuso «Para Elisa»?	https://es.wikipedia.org/wiki/Para_Elisa
+TRIVIAL	¿Quién compuso «El lago de los cisnes»?	https://es.wikipedia.org/wiki/El_lago_de_los_cisnes
+TRIVIAL	¿Quién compuso la ópera «La flauta mágica»?	https://es.wikipedia.org/wiki/La_flauta_m%C3%A1gica
+TRIVIAL	¿En qué ciudad empieza la ópera «Carmen», de Bizet?	https://es.wikipedia.org/wiki/Carmen_(%C3%B3pera)
+TRIVIAL	¿Quién canta «Like a Virgin»?	https://es.wikipedia.org/wiki/Like_a_Virgin_(canci%C3%B3n)
+TRIVIAL	¿Quién canta «Soy rebelde»?	https://es.wikipedia.org/wiki/Jeanette
+TRIVIAL	¿Qué grupo español triunfó en 1966 con «Black Is Black»?	https://es.wikipedia.org/wiki/Black_Is_Black
+TRIVIAL	¿Qué grupo cantaba «Libertad sin ira»?	https://es.wikipedia.org/wiki/Libertad_sin_ira
+TRIVIAL	¿Quién canta «Yo soy aquel»?	https://es.wikipedia.org/wiki/Yo_soy_aquel
+TRIVIAL	¿Quién cantó «Vivo cantando» en Eurovisión 1969?	https://es.wikipedia.org/wiki/Salom%C3%A9_(cantante)
+TRIVIAL	¿Quién cantaba «Gavilán o paloma»?	https://es.wikipedia.org/wiki/Pablo_Abraira
+TRIVIAL	¿Quién cantaba «Como una ola»?	https://es.wikipedia.org/wiki/Roc%C3%ADo_Jurado
+TRIVIAL	¿Qué grupo canta «Zapatillas»?	https://es.wikipedia.org/wiki/El_Canto_del_Loco
+TRIVIAL	¿Quién canta «Tú me dejaste de querer»?	https://es.wikipedia.org/wiki/T%C3%BA_me_dejaste_de_querer
+TRIVIAL	¿Quién canta «Levitating»?	https://es.wikipedia.org/wiki/Levitating
+TRIVIAL	¿Quién canta «Espresso», de 2024?	https://es.wikipedia.org/wiki/Espresso_(canci%C3%B3n)
+TRIVIAL	¿Qué dúo cantó «Zorra» en Eurovisión 2024?	https://es.wikipedia.org/wiki/Zorra_(canci%C3%B3n)
+TRIVIAL	¿Qué trío gallego canta «Terra»?	https://es.wikipedia.org/wiki/Tanxugueiras
+TRIVIAL	¿Quién canta «Nochentera»?	https://es.wikipedia.org/wiki/Nochentera
+TRIVIAL	¿Quién canta «Shape of You»?	https://es.wikipedia.org/wiki/Shape_of_You
+TRIVIAL	¿Cuántos jugadores de un equipo de fútbol empiezan en el campo?	https://es.wikipedia.org/wiki/F%C3%BAtbol
+TRIVIAL	¿A qué deporte se juega en el torneo de Wimbledon?	https://es.wikipedia.org/wiki/Campeonato_de_Wimbledon
+TRIVIAL	¿En qué estilo de natación se nada boca arriba?	https://es.wikipedia.org/wiki/Estilo_espalda
+TRIVIAL	¿Cuántos bolos hay que tirar en la bolera para un pleno?	https://es.wikipedia.org/wiki/Bowling
+TRIVIAL	¿Cuántos jugadores por equipo hay en la pista en voleibol?	https://es.wikipedia.org/wiki/Voleibol
+TRIVIAL	¿Cuántos jugadores por equipo hay en el agua en waterpolo?	https://es.wikipedia.org/wiki/Waterpolo
+TRIVIAL	¿De qué país es el taekwondo?	https://es.wikipedia.org/wiki/Taekwondo
+TRIVIAL	¿Qué selección de rugby baila la haka antes del partido?	https://es.wikipedia.org/wiki/Selecci%C3%B3n_de_rugby_de_Nueva_Zelanda
+TRIVIAL	¿En qué ciudad está el estadio de San Mamés?	https://es.wikipedia.org/wiki/Estadio_de_San_Mam%C3%A9s
+TRIVIAL	¿En qué deporte es una leyenda paralímpica Teresa Perales?	https://es.wikipedia.org/wiki/Teresa_Perales
+TRIVIAL	¿En qué deporte destacó Edurne Pasaban?	https://es.wikipedia.org/wiki/Edurne_Pasaban
+TRIVIAL	¿En qué deporte destacó Gemma Mengual?	https://es.wikipedia.org/wiki/Gemma_Mengual
+TRIVIAL	¿Con qué equipo ganó Fernando Alonso sus Mundiales de F1?	https://es.wikipedia.org/wiki/Fernando_Alonso
+TRIVIAL	¿En qué país se inventó el pádel?	https://es.wikipedia.org/wiki/P%C3%A1del
+TRIVIAL	¿En qué prueba fue oro Fermín Cacho en Barcelona 92?	https://es.wikipedia.org/wiki/Ferm%C3%ADn_Cacho
+TRIVIAL	¿Contra qué selección ganó España la final del Mundial de 2010?	https://es.wikipedia.org/wiki/Final_de_la_Copa_Mundial_de_F%C3%BAtbol_de_2010
+TRIVIAL	¿En qué deporte ganó oros olímpicos Joan Llaneras?	https://es.wikipedia.org/wiki/Joan_Llaneras
+TRIVIAL	¿Quién marcó el gol del triunfo de España en la Eurocopa de 1964?	https://es.wikipedia.org/wiki/Marcelino_Mart%C3%ADnez_Cao
+TRIVIAL	¿Qué selección ganó el Mundial de España 82?	https://es.wikipedia.org/wiki/Copa_Mundial_de_F%C3%BAtbol_de_1982
+TRIVIAL	¿En qué deporte ganó el oro Paquito Fernández Ochoa en 1972?	https://es.wikipedia.org/wiki/Francisco_Fern%C3%A1ndez_Ochoa
+TRIVIAL	¿Qué español ganó Wimbledon en 1966?	https://es.wikipedia.org/wiki/Manolo_Santana
+TRIVIAL	¿A qué ciclista llamaban «el Águila de Toledo»?	https://es.wikipedia.org/wiki/Federico_Mart%C3%ADn_Bahamontes
+TRIVIAL	¿Qué atleta ganó descalzo la maratón olímpica de Roma 1960?	https://es.wikipedia.org/wiki/Abebe_Bikila
+TRIVIAL	¿Qué número lleva Marc Márquez en su moto?	https://es.wikipedia.org/wiki/Marc_M%C3%A1rquez
+TRIVIAL	¿En qué ciudad ganó España el Mundial femenino de 2023?	https://es.wikipedia.org/wiki/Copa_Mundial_Femenina_de_F%C3%BAtbol_de_2023
+TRIVIAL	¿En qué deporte compite Ilia Topuria?	https://es.wikipedia.org/wiki/Ilia_Topuria
+TRIVIAL	¿Con qué equipo ganó Max Verstappen su primer Mundial de F1?	https://es.wikipedia.org/wiki/Max_Verstappen
+TRIVIAL	¿Qué española ganó Wimbledon en 2017?	https://es.wikipedia.org/wiki/Garbi%C3%B1e_Muguruza
+TRIVIAL	¿Qué estilo de baile fue deporte olímpico en París 2024?	https://es.wikipedia.org/wiki/Break_dance_en_los_Juegos_Ol%C3%ADmpicos_de_Par%C3%ADs_2024
+TRIVIAL	¿Qué deporte practica Jon Rahm?	https://es.wikipedia.org/wiki/Jon_Rahm
+TRIVIAL	¿Cuántos años son un lustro?	https://es.wikipedia.org/wiki/Lustro
+TRIVIAL	¿Cuántos versos tiene un soneto?	https://es.wikipedia.org/wiki/Soneto
+TRIVIAL	¿Qué estudia la micología?	https://es.wikipedia.org/wiki/Micolog%C3%ADa
+TRIVIAL	¿Qué mide la escala de Beaufort?	https://es.wikipedia.org/wiki/Escala_de_Beaufort
+TRIVIAL	¿En qué ciudad está la sede central de la ONU?	https://es.wikipedia.org/wiki/Sede_de_la_Organizaci%C3%B3n_de_las_Naciones_Unidas
+TRIVIAL	¿Cuántos años de casados celebran las bodas de plata?	https://es.wikipedia.org/wiki/Aniversario_de_bodas
+TRIVIAL	¿Qué idioma inventó el doctor Zamenhof?	https://es.wikipedia.org/wiki/Esperanto
+TRIVIAL	¿Cuántas cartas tiene la baraja de póker, sin comodines?	https://es.wikipedia.org/wiki/Baraja_francesa
+TRIVIAL	¿Cuál no es un palo de la baraja española?	https://es.wikipedia.org/wiki/Baraja_espa%C3%B1ola
+TRIVIAL	¿Qué pieza de ajedrez puede saltar por encima de otras?	https://es.wikipedia.org/wiki/Caballo_(ajedrez)
+TRIVIAL	¿Quién inventó la dinamita?	https://es.wikipedia.org/wiki/Dinamita
+TRIVIAL	¿Qué se lanza la gente en la fiesta de Buñol?	https://es.wikipedia.org/wiki/Tomatina
+TRIVIAL	¿Qué moneda tenía Italia antes del euro?	https://es.wikipedia.org/wiki/Lira_italiana
+TRIVIAL	¿Qué moneda tenía Grecia antes del euro?	https://es.wikipedia.org/wiki/Dracma
+TRIVIAL	¿En qué año llegaron a la calle los billetes de euro?	https://es.wikipedia.org/wiki/Euro
+TRIVIAL	¿Cuántas pesetas valía un euro, sin decimales?	https://es.wikipedia.org/wiki/Peseta
+TRIVIAL	¿De qué país era el inventor del cubo de Rubik?	https://es.wikipedia.org/wiki/Cubo_de_Rubik
+TRIVIAL	¿En qué país se creó el Tetris?	https://es.wikipedia.org/wiki/Tetris
+TRIVIAL	¿Qué marca alemana fabricaba el «Escarabajo»?	https://es.wikipedia.org/wiki/Volkswagen_Tipo_1
+TRIVIAL	¿Qué empresa italiana fabrica la Vespa?	https://es.wikipedia.org/wiki/Vespa_(motocicletas)
+TRIVIAL	¿Qué marca fabricó la mítica moto Impala?	https://es.wikipedia.org/wiki/Montesa_(motocicletas)
+TRIVIAL	¿Qué empresa compró Instagram en 2012?	https://es.wikipedia.org/wiki/Instagram
+TRIVIAL	¿De qué país era la red social Tuenti?	https://es.wikipedia.org/wiki/Tuenti
+TRIVIAL	¿En qué año salió a la venta el primer iPhone?	https://es.wikipedia.org/wiki/IPhone_(1.%C2%AA_generaci%C3%B3n)
+TRIVIAL	¿De qué gigante tecnológico es Twitch?	https://es.wikipedia.org/wiki/Twitch
+TRIVIAL	¿Qué criptomoneda creó «Satoshi Nakamoto»?	https://es.wikipedia.org/wiki/Satoshi_Nakamoto
+TRIVIAL	¿Qué princesa da nombre a los videojuegos de Link?	https://es.wikipedia.org/wiki/The_Legend_of_Zelda
+TRIVIAL	¿En qué país nació Spotify?	https://es.wikipedia.org/wiki/Spotify
+TRIVIAL	¿Qué empresa fabrica la PlayStation?	https://es.wikipedia.org/wiki/PlayStation_(marca)
+TRIVIAL	¿Qué empresa compró YouTube en 2006?	https://es.wikipedia.org/wiki/YouTube
+TRIVIAL	¿Qué empresa creó «Fortnite»?	https://es.wikipedia.org/wiki/Fortnite
+TRIVIAL	¿De qué país es LEGO?	https://es.wikipedia.org/wiki/LEGO_(empresa)
+TRIVIAL	¿Qué forma tiene la señal de stop?	https://es.wikipedia.org/wiki/Se%C3%B1al_de_detenci%C3%B3n_obligatoria
+TRIVIAL	¿Qué signo del zodiaco es un cangrejo?	https://es.wikipedia.org/wiki/C%C3%A1ncer_(astrolog%C3%ADa)
+TRIVIAL	¿En qué ciudad se celebra la Oktoberfest más famosa?	https://es.wikipedia.org/wiki/Oktoberfest
+TRIVIAL	¿Cuántas estrellas tiene la bandera de la Unión Europea?	https://es.wikipedia.org/wiki/Bandera_de_Europa
+TRIVIAL	¿Con qué sentido se lee el braille?	https://es.wikipedia.org/wiki/Braille
+TRIVIAL	¿De qué color es una esmeralda?	https://es.wikipedia.org/wiki/Esmeralda
+TRIVIAL	¿Cómo se llama el hermano de Super Mario?	https://es.wikipedia.org/wiki/Luigi
+TRIVIAL	¿Cuántos signos tiene el zodiaco?	https://es.wikipedia.org/wiki/Zodiaco
+TRIVIAL	¿Cuántos lados tiene un heptágono?	https://es.wikipedia.org/wiki/Hept%C3%A1gono
+TRIVIAL	¿Con qué se mide la hora en un reloj de sol?	https://es.wikipedia.org/wiki/Reloj_de_sol
+TRIVIAL	¿De qué comunidad es típica la fabada?	https://es.wikipedia.org/wiki/Fabada
+TRIVIAL	¿De qué animal es la leche del queso manchego?	https://es.wikipedia.org/wiki/Queso_manchego
+TRIVIAL	¿Con qué se hace el tofu?	https://es.wikipedia.org/wiki/Tofu
+TRIVIAL	¿De qué planta sale el tequila?	https://es.wikipedia.org/wiki/Tequila
+TRIVIAL	¿Qué fruto seco lleva el pesto genovés clásico?	https://es.wikipedia.org/wiki/Pesto
+TRIVIAL	¿De qué ciudad andaluza es típico el salmorejo?	https://es.wikipedia.org/wiki/Salmorejo
+TRIVIAL	¿De qué país es típico el gulash?	https://es.wikipedia.org/wiki/Goulash
+TRIVIAL	¿Qué queso lleva el tiramisú?	https://es.wikipedia.org/wiki/Tiramis%C3%BA
+TRIVIAL	¿Con qué pescado se hace la mojama?	https://es.wikipedia.org/wiki/Mojama
+TRIVIAL	¿Dónde crecen los cacahuetes?	https://es.wikipedia.org/wiki/Arachis_hypogaea
+TRIVIAL	¿Qué fruto seco es la base del ajoblanco?	https://es.wikipedia.org/wiki/Ajoblanco
+TRIVIAL	¿De qué ciudad es originaria la pizza margarita?	https://es.wikipedia.org/wiki/Pizza_margarita
+TRIVIAL	¿Con qué se hace la horchata valenciana?	https://es.wikipedia.org/wiki/Horchata_de_chufa
+TRIVIAL	¿Qué mide la escala Scoville?	https://es.wikipedia.org/wiki/Escala_Scoville
+TRIVIAL	¿Qué especia es la corteza de un árbol?	https://es.wikipedia.org/wiki/Canela
+TRIVIAL	¿Qué cocinero dice «rico, rico y con fundamento»?	https://es.wikipedia.org/wiki/Karlos_Argui%C3%B1ano
+TRIVIAL	¿Quién presentaba «Con las manos en la masa»?	https://es.wikipedia.org/wiki/Con_las_manos_en_la_masa
+TRIVIAL	¿En qué ciudad nació el Cola Cao?	https://es.wikipedia.org/wiki/Cola_Cao
+TRIVIAL	¿De qué país es típico el kimchi?	https://es.wikipedia.org/wiki/Kimchi
+TRIVIAL	¿De qué son las bolitas del té de burbujas?	https://es.wikipedia.org/wiki/T%C3%A9_de_burbujas
+TRIVIAL	¿De dónde viene el poke?	https://es.wikipedia.org/wiki/Poke
+TRIVIAL	¿Con qué fruta se hace la sidra?	https://es.wikipedia.org/wiki/Sidra
+TRIVIAL	¿De qué planta salen las pipas que comemos en el parque?	https://es.wikipedia.org/wiki/Semilla_de_girasol
+TRIVIAL	¿Qué fruta seca es una pasa?	https://es.wikipedia.org/wiki/Pasa
+TRIVIAL	¿Qué día se sortea el Gordo de Navidad?	https://es.wikipedia.org/wiki/Sorteo_Extraordinario_de_Navidad
+TRIVIAL	¿Alumnos de qué colegio cantan el Gordo de Navidad?	https://es.wikipedia.org/wiki/Sorteo_Extraordinario_de_Navidad
+TRIVIAL	¿Quién escribió «Cuento de Navidad»?	https://es.wikipedia.org/wiki/A_Christmas_Carol
+TRIVIAL	¿Cómo se apellida el avaro de «Cuento de Navidad»?	https://es.wikipedia.org/wiki/Ebenezer_Scrooge
+TRIVIAL	¿Qué ballet navideño compuso Chaikovski?	https://es.wikipedia.org/wiki/El_cascanueces
+TRIVIAL	¿Qué turrón es el blando?	https://es.wikipedia.org/wiki/Turr%C3%B3n
+TRIVIAL	¿En qué país nació el villancico «Noche de paz»?	https://es.wikipedia.org/wiki/Noche_de_paz
+TRIVIAL	¿Qué personaje trae los regalos en el País Vasco?	https://es.wikipedia.org/wiki/Olentzero
+TRIVIAL	¿Qué país regala a Londres el árbol de Trafalgar Square?	https://es.wikipedia.org/wiki/%C3%81rbol_de_Navidad_de_Trafalgar_Square
+TRIVIAL	¿Qué santo dio origen a Papá Noel?	https://es.wikipedia.org/wiki/Pap%C3%A1_Noel
+TRIVIAL	¿De qué país es originaria la flor de Pascua?	https://es.wikipedia.org/wiki/Euphorbia_pulcherrima
+TRIVIAL	¿Qué dúo canta «Last Christmas»?	https://es.wikipedia.org/wiki/Last_Christmas
+TRIVIAL	¿Qué cantante español popularizó «El tamborilero»?	https://es.wikipedia.org/wiki/El_peque%C3%B1o_tamborilero
+TRIVIAL	¿Quién canta «Santa Tell Me»?	https://es.wikipedia.org/wiki/Santa_Tell_Me
+TRIVIAL	En la película «Klaus», ¿qué oficio tiene Jesper?	https://es.wikipedia.org/wiki/Klaus_(pel%C3%ADcula)
+TRIVIAL	¿Qué traían los Reyes Magos, además de oro y mirra?	https://es.wikipedia.org/wiki/Reyes_Magos
+TRIVIAL	¿En qué plaza están las campanadas más famosas de España?	https://es.wikipedia.org/wiki/Puerta_del_Sol
+VF	Los flamencos nacen de color rosa.	https://es.wikipedia.org/wiki/Phoenicopterus
+VF	Las nutrias marinas usan piedras como herramientas.	https://es.wikipedia.org/wiki/Enhydra_lutris
+VF	En los caballitos de mar, el embarazo lo lleva el macho.	https://es.wikipedia.org/wiki/Hippocampus
+VF	Los gatos no notan el sabor dulce.	https://es.wikipedia.org/wiki/Felis_catus
+VF	Las estrellas de mar no tienen cerebro.	https://es.wikipedia.org/wiki/Asteroidea
+VF	El ajolote puede regenerar una pata perdida.	https://es.wikipedia.org/wiki/Ambystoma_mexicanum
+VF	Los tardígrados han sobrevivido al vacío del espacio.	https://es.wikipedia.org/wiki/Tardigrada
+VF	Debajo de su pelo blanco, el oso polar tiene la piel negra.	https://es.wikipedia.org/wiki/Ursus_maritimus
+VF	Los perezosos bajan del árbol a hacer caca una vez al día.	https://es.wikipedia.org/wiki/Folivora
+VF	El cuerno del narval es en realidad un diente.	https://es.wikipedia.org/wiki/Monodon_monoceros
+VF	Los perros ven en blanco y negro.	https://es.wikipedia.org/wiki/Canis_familiaris
+VF	Las arañas son insectos.	https://es.wikipedia.org/wiki/Araneae
+VF	En el Polo Norte hay pingüinos salvajes.	https://es.wikipedia.org/wiki/Spheniscidae
+VF	Las serpientes no tienen huesos.	https://es.wikipedia.org/wiki/Serpentes
+VF	El koala es un oso.	https://es.wikipedia.org/wiki/Phascolarctos_cinereus
+VF	Los lemmings se suicidan en masa.	https://es.wikipedia.org/wiki/Lemmini
+VF	El guepardo ruge como un león.	https://es.wikipedia.org/wiki/Acinonyx_jubatus
+VF	El kiwi es un ave que no puede volar.	https://es.wikipedia.org/wiki/Apteryx
+VF	El hueso más pequeño del cuerpo está en el oído.	https://es.wikipedia.org/wiki/Estribo_(anatom%C3%ADa)
+VF	El esmalte de los dientes es más duro que los huesos.	https://es.wikipedia.org/wiki/Esmalte_dental
+VF	El hígado puede regenerarse.	https://es.wikipedia.org/wiki/H%C3%ADgado
+VF	Las uñas siguen creciendo después de morir.	https://es.wikipedia.org/wiki/U%C3%B1a
+VF	Cada sabor se nota solo en una zona de la lengua.	https://es.wikipedia.org/wiki/Mapa_de_la_lengua
+VF	Crujirse los nudillos provoca artritis.	https://es.wikipedia.org/wiki/Crujido_de_articulaciones
+VF	El órgano más grande del cuerpo humano es la piel.	https://es.wikipedia.org/wiki/Piel
+VF	El resfriado lo causan virus, no el frío.	https://es.wikipedia.org/wiki/Resfriado_com%C3%BAn
+VF	Los vikingos llevaban cascos con cuernos en la batalla.	https://es.wikipedia.org/wiki/Vikingo
+VF	Los vikingos llegaron a América antes que Colón.	https://es.wikipedia.org/wiki/L'Anse_aux_Meadows
+VF	Hubo una guerra que duró menos de una hora.	https://es.wikipedia.org/wiki/Guerra_anglo-zanzibariana
+VF	Tutankamón murió siendo un anciano.	https://es.wikipedia.org/wiki/Tutankam%C3%B3n
+VF	En la Edad Media todo el mundo creía que la Tierra era plana.	https://es.wikipedia.org/wiki/Mito_de_la_creencia_en_una_Tierra_plana
+VF	Nerón tocó el violín mientras ardía Roma.	https://es.wikipedia.org/wiki/Viol%C3%ADn
+VF	La guerra de los Cien Años duró exactamente cien años.	https://es.wikipedia.org/wiki/Guerra_de_los_Cien_A%C3%B1os
+VF	El 5 de mayo es el Día de la Independencia de México.	https://es.wikipedia.org/wiki/Cinco_de_Mayo
+VF	La Estatua de la Libertad se fabricó en Francia.	https://es.wikipedia.org/wiki/Estatua_de_la_Libertad
+VF	Einstein ganó el Nobel por la teoría de la relatividad.	https://es.wikipedia.org/wiki/Albert_Einstein
+VF	Marco Polo trajo la pasta de China a Italia.	https://es.wikipedia.org/wiki/Pasta
+VF	España tiene frontera terrestre con Marruecos.	https://es.wikipedia.org/wiki/Frontera_entre_Espa%C3%B1a_y_Marruecos
+VF	El himno de España tiene letra oficial.	https://es.wikipedia.org/wiki/Marcha_Real
+VF	Hay un faro romano que sigue funcionando en A Coruña.	https://es.wikipedia.org/wiki/Torre_de_H%C3%A9rcules
+VF	El restaurante más antiguo del mundo, según Guinness, está en Madrid.	https://es.wikipedia.org/wiki/Sobrino_de_Bot%C3%ADn
+VF	El autogiro lo inventó un español.	https://es.wikipedia.org/wiki/Autogiro
+VF	Hay una isla que cambia de país cada seis meses.	https://es.wikipedia.org/wiki/Isla_de_los_Faisanes
+VF	Hay un pueblo español rodeado por completo de Francia.	https://es.wikipedia.org/wiki/Llivia
+VF	Valladolid fue capital de España.	https://es.wikipedia.org/wiki/Valladolid
+VF	El Mulhacén está en los Pirineos.	https://es.wikipedia.org/wiki/Mulhac%C3%A9n
+VF	El Tajo desemboca en España.	https://es.wikipedia.org/wiki/Tajo
+VF	El Ebro es el río más largo de la península ibérica.	https://es.wikipedia.org/wiki/Tajo
+VF	Las piedras del acueducto de Segovia se sostienen sin argamasa.	https://es.wikipedia.org/wiki/Acueducto_de_Segovia
+VF	La Giralda de Sevilla fue primero la torre de una mezquita.	https://es.wikipedia.org/wiki/Giralda
+VF	El cacahuete es una legumbre.	https://es.wikipedia.org/wiki/Arachis_hypogaea
+VF	Mucho del wasabi que nos ponen es rábano picante teñido.	https://es.wikipedia.org/wiki/Eutrema_japonicum
+VF	El chocolate blanco lleva pasta de cacao.	https://es.wikipedia.org/wiki/Chocolate_blanco
+VF	Los aztecas pagaban cosas con semillas de cacao.	https://es.wikipedia.org/wiki/Theobroma_cacao
+VF	La patata es originaria de Irlanda.	https://es.wikipedia.org/wiki/Solanum_tuberosum
+VF	Las piñas tropicales crecen en palmeras.	https://es.wikipedia.org/wiki/Ananas_comosus
+VF	La sandía es originaria de África.	https://es.wikipedia.org/wiki/Citrullus_lanatus
+VF	Se puede hacer vino blanco con uvas negras.	https://es.wikipedia.org/wiki/Vino_blanco
+VF	Un año en Mercurio dura 88 días de los nuestros.	https://es.wikipedia.org/wiki/Mercurio_(planeta)
+VF	La Luna se aleja de la Tierra unos centímetros cada año.	https://es.wikipedia.org/wiki/Luna
+VF	Saturno es menos denso que el agua.	https://es.wikipedia.org/wiki/Saturno_(planeta)
+VF	La montaña más alta que conocemos en un planeta está en la Tierra.	https://es.wikipedia.org/wiki/Olympus_Mons
+VF	La luz del Sol tarda unos ocho minutos en llegar a la Tierra.	https://es.wikipedia.org/wiki/Sol
+VF	Mercurio es el planeta más caliente del sistema solar.	https://es.wikipedia.org/wiki/Venus_(planeta)
+VF	Saturno es el único planeta con anillos.	https://es.wikipedia.org/wiki/Anillo_planetario
+VF	En verano la Tierra está más cerca del Sol.	https://es.wikipedia.org/wiki/Estaciones_del_a%C3%B1o
+VF	La Luna brilla con luz propia.	https://es.wikipedia.org/wiki/Luna
+VF	El microondas se inventó tras derretirse una chocolatina.	https://es.wikipedia.org/wiki/Horno_de_microondas
+VF	El código QR se inventó en Japón.	https://es.wikipedia.org/wiki/C%C3%B3digo_QR
+VF	El Bluetooth se llama así por un rey vikingo.	https://es.wikipedia.org/wiki/Bluetooth
+VF	El primer SMS de la historia felicitaba la Navidad.	https://es.wikipedia.org/wiki/Servicio_de_mensajes_cortos
+VF	El karaoke nació en Estados Unidos.	https://es.wikipedia.org/wiki/Karaoke
+VF	La brújula se inventó en Italia.	https://es.wikipedia.org/wiki/Br%C3%BAjula
+VF	Los fuegos artificiales se inventaron en China.	https://es.wikipedia.org/wiki/Fuegos_artificiales
+VF	Las notas adhesivas nacieron de un pegamento que pegaba poco.	https://es.wikipedia.org/wiki/Post-it
+VF	El paracaídas se inventó después del avión.	https://es.wikipedia.org/wiki/Paraca%C3%ADdas
+VF	Las lentillas se inventaron antes que la televisión.	https://es.wikipedia.org/wiki/Lente_de_contacto
+VF	El Coliseo de Roma es más antiguo que la Gran Pirámide de Guiza.	https://es.wikipedia.org/wiki/Gran_Pir%C3%A1mide_de_Guiza
+VF	Los hipopótamos son buenos nadadores.	https://es.wikipedia.org/wiki/Hippopotamus_amphibius
+VF	El dragón de Komodo es una serpiente.	https://es.wikipedia.org/wiki/Varanus_komodoensis
+VF	Los búhos pueden girar la cabeza una vuelta completa.	https://es.wikipedia.org/wiki/Strigiformes
+VF	El Everest crece un poco cada año.	https://es.wikipedia.org/wiki/Monte_Everest
+VF	Los daltónicos ven siempre en blanco y negro.	https://es.wikipedia.org/wiki/Daltonismo

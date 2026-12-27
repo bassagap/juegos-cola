@@ -12,7 +12,8 @@ function mzIgual(a,b){a=mzLimpio(a);b=mzLimpio(b);if(!a||!b)return false;if(a==b
   if(b.length<6||Math.abs(a.length-b.length)>1)return false; // una errata en palabras largas vale
   let i=0;while(i<a.length&&a[i]==b[i])i++;const x=a.length>=b.length?1:0,y=b.length>=a.length?1:0;return a.slice(i+x)==b.slice(i+y)}
 const mzDoc=(D,e,i)=>D[e]?.a?.[i]||{};
-const mzAcierta=(p,x)=>(x.w||[]).find(w=>mzIgual(w[1],p.w));
+// Dibujo: salen palabras seguidas. Quien dibuja lleva en su documento por cuál va (k) y quién ha sacado cada una (v)
+const mzAcierta=(p,x,k)=>(x.w||[]).find(w=>w[2]==k&&mzIgual(w[1],p.w[k]||''));
 // Canción: quien tararea fija en su documento de quién es el turno y si ha acertado, así nadie ve un ganador distinto
 function mzCancion(L,i,D){const p=L.p[i],h=mzDoc(D,p.eq,i),v=h.v||[],otros=L.eqs.filter(e=>e!=p.eq),k=v.length%otros.length,fuera=k?v.slice(-k).map(x=>x[0]):[];
   const gana=v.find(x=>x[1]),r=v.length,pueden=otros.filter(e=>!fuera.includes(e));
@@ -20,7 +21,7 @@ function mzCancion(L,i,D){const p=L.p[i],h=mzDoc(D,p.eq,i),v=h.v||[],otros=L.eqs
   return{gana,r,fuera,pueden,pul,otros,turno:gana||h.fin?0:h.tu?.[0]||0,tu:h.tu,fin:!!h.fin,c:p.c[(h.x||0)%p.c.length]}}
 function mzGana(L,i,D){const p=L.p[i],g={};L.eqs.forEach(e=>g[e]=0);const rap=(b,x,t)=>b+Math.round(x*Math.max(0,1-t/(p.j*1000)));
   if(p.k=='q')L.eqs.forEach(e=>{const x=mzDoc(D,e,i);if(x.o===p.ok)g[e]=rap(35,15,x.t)});
-  if(p.k=='d'){const o=L.eqs.filter(e=>e!=p.eq);let n=0;o.forEach(e=>{const w=mzAcierta(p,mzDoc(D,e,i));if(w){n++;g[e]=rap(30,20,w[0])}});if(n)g[p.eq]=20+Math.round(20*n/o.length)}
+  if(p.k=='d'){for(const[e]of mzDoc(D,p.eq,i).v||[])if(e){g[e]+=12;g[p.eq]+=8}}
   if(p.k=='s'){const c=mzCancion(L,i,D);if(c.gana){g[c.gana[0]]=rap(30,20,c.gana[2]);g[p.eq]=30}}
   if(p.k=='t'||p.k=='m')g[p.eq]=Math.min(50,(mzDoc(D,p.eq,i).h||0)*(p.k=='t'?8:10));
   return g}
@@ -31,17 +32,17 @@ const mzDur=p=>p.a+p.j+p.r,mzTotal=L=>L.p.reduce((a,p)=>a+mzDur(p),0);
 function mzFase(L,el){if(el<0)return{f:'c',i:0,r:el,q:-el};let x=0;
   for(let i=0;i<L.p.length;i++){const p=L.p[i];for(const f of['a','j','r']){if(el<x+p[f])return{f,i,r:el-x,q:x+p[f]-el};x+=p[f]}}
   return{f:'f',i:L.p.length,r:el-x,q:0}}
-function mzPlan(eqs,nom){
-  const f=window.MZ_F||1,o=baraja(eqs),n=o.length,s=n==3?'dsqdsmdsqt':n==4?'qdmsqdqsqt':'qdtsqdsmqt',papel={2:{d:[0,1],s:[1,0]},3:{d:[0,1,2],s:[2,0,1]},4:{d:[0,2],s:[1,3]}}[n],va={d:0,s:0};
+function mzPlan(eqs,nom,solo){
+  const f=window.MZ_F||1,o=baraja(eqs),n=o.length,s=solo?'d'.repeat(n*(n==2?3:2)):n==3?'dsqdsmdsqt':n==4?'qdmsqdqsqt':'qdtsqdsmqt',papel={2:{d:[0,1],s:[1,0]},3:{d:[0,1,2],s:[2,0,1]},4:{d:[0,2],s:[1,3]}}[n],va={d:0,s:0};
   const varias=(k,l,c)=>Object.fromEntries(eqs.map(e=>[e,[...Array(c)].map(()=>saca(k,l))]));
   const T={q:[4,20,8],d:[6,60,9],t:[8,n>2?45:60,5],s:[6,50,7],m:[8,n>2?45:60,5]};
   // Tabú y mímica van por turnos: una prueba por equipo
   const p=[...s].flatMap((k,i)=>{const[a,j,r]=T[k],b={k,a:a*f,j:j*f,r:r*f};
     if(k=='q'){const q=sacaQ(),op=baraja(q.slice(2));return{...b,c:q[0],q:q[1],o:op,ok:op.indexOf(q[2])}}
-    if(k=='d')return{...b,eq:o[papel.d[va.d++]],w:saca('dibuja',DIBUJA)};
+    if(k=='d')return{...b,eq:solo?o[va.d++%n]:o[papel.d[va.d++]],w:[...Array(9)].map(()=>saca('dibuja',DIBUJA))};
     if(k=='s')return{...b,eq:o[papel.s[va.s++]],c:[0,1,2].map(()=>saca('tararea',TARAREA))};
     const v=k=='t'?varias('tabu',TABU,14):varias('mimica',MIMICA,10);return baraja(o).map(e=>({...b,eq:e,c:{[e]:v[e]}}))});
-  return{v:1,eqs:[...eqs].sort(),j:nom,p}}
+  return{v:2,m:solo||'mix',eqs:[...eqs].sort(),j:nom,p}}
 
 // --- Red
 async function mzApi(b){const a=Date.now(),r=await fetch(MZ_API+G.c,{...(b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}),signal:AbortSignal.timeout?.(6000)});
@@ -49,13 +50,13 @@ async function mzApi(b){const a=Date.now(),r=await fetch(MZ_API+G.c,{...(b?{meth
   const j=await r.json(),z=Date.now();if(z-a<=mzRtt+50){mzRtt=z-a;mzOff=j.ahora-(a+z)/2}return j}
 async function mzIns(b){for(let i=0;;i++)try{return await mzApi(b)}catch(e){if(i>4||(e.st&&e.st<429))throw e;await new Promise(o=>setTimeout(o,300+Math.random()*600*(i+1)))}}
 
-function mezclaViva(){
-  const my=++mzN,vivo=()=>my==mzN&&location.hash=='#mix/vivo',tit='La gran mezcla',tel=mzTel();
+function mezclaViva(solo){
+  const my=++mzN,ruta_='#'+(solo||'mix')+'/vivo',vivo=()=>my==mzN&&location.hash==ruta_,tit=solo?'Dibújalo':'La gran mezcla',tel=mzTel();
   const P=(h,a={},boom)=>{pinta(h+'<p id="net" class="mz-net" role="status" hidden>Sin conexión. Reintentando…</p>',{...X,...a},boom);document.body.classList.remove('mz-tec')};
   const mal=()=>{if(vivo()&&$('#net'))$('#net').hidden=false};
   const txt=(q,t)=>{const e=$(q);if(e&&e.textContent!=t)e.textContent=t},htm=(q,h)=>{const e=$(q);if(e&&e._h!=h){e._h=h;e.innerHTML=h}};
   const chip=e=>`<span class="mz-ch mz${e}">${mzEq(e)}</span>`;
-  const reglas='<p>Un móvil por equipo y todos a la vez: preguntas, dibujo, tabú, mímica y canciones. Unos diez minutos.</p>';
+  const reglas=solo?'<p>Un móvil por equipo. Un equipo dibuja palabras secretas durante 60 segundos y los demás escriben qué son. Cada palabra es para quien la acierte primero.</p>':'<p>Un móvil por equipo y todos a la vez: preguntas, dibujo, tabú, mímica y canciones. Unos diez minutos.</p>';
   limpia();
   if(!G)return P(`${top_(tit)}<div class="mid"><h1>${tit} en directo</h1>${reglas}<p>Necesitáis un grupo. Una persona lo crea y los demás entran con su enlace.</p></div><button class="p" id="s">Crear o entrar en un grupo</button>`,{'#s':()=>location.hash='grupo'});
   const ojo=e=>e.d?.h&&mzAhora()-e.d.h<15000; // el equipo ha dado señales hace poco
@@ -92,7 +93,7 @@ function mezclaViva(){
     P(`${top_(tit)}<h1>Sala de espera</h1><p>Sois ${chip(eq)} Un móvil de cada equipo entra aquí y uno solo empieza para todos.</p><div class="mz-t" id="li"></div><button id="ca">Cambiar de equipo</button><p id="e" role="status"></p><button class="p" id="s" disabled>Empezar</button>${edades()}`,
       {'#ca':async()=>{if(fuera)return;fuera=1;try{await mzIns({tipo:'suelta',id,eq})}catch{}if(vivo())abre(' ')},
        '#s':async b=>{if(fuera)return;fuera=1;b.disabled=true;txt('#s','Preparando…');const N=nombres(),q=ult.e.filter(e=>e.eq==eq||ojo(e)).map(e=>e.eq);
-         try{const r=await mzIns({tipo:'empieza',id,plan:mzPlan(q,Object.fromEntries(q.map(e=>[e,N[e]||[]])))});if(vivo())r.s?.id==id&&r.s.t0?corre(r,eq):abre()}catch{fuera=0;ve();txt('#e','No hay conexión ahora mismo. Vuelve a intentarlo.')}}});ponEdades();
+         try{const r=await mzIns({tipo:'empieza',id,plan:mzPlan(q,Object.fromEntries(q.map(e=>[e,N[e]||[]])),solo)});if(vivo())r.s?.id==id&&r.s.t0?corre(r,eq):abre()}catch{fuera=0;ve();txt('#e','No hay conexión ahora mismo. Vuelve a intentarlo.')}}});ponEdades();
     let antes=1;const ve=()=>{const l=ult.e.filter(e=>e.eq==eq||ojo(e));if(l.length>antes)pita(880,.1);antes=l.length;
       htm('#li',l.map(e=>`<div class="mz${e.eq}"><span>${mzEq(e.eq)}</span><span>${e.eq==eq?'Este móvil':'Dentro'}</span></div>`).join(''));
       if(!fuera){$('#s').disabled=l.length<2;txt('#s',l.length<2?'Falta otro equipo':`Empezar con ${l.length} equipos`)}};ve();
@@ -129,7 +130,7 @@ function mezclaViva(){
     // ¿Ha terminado la prueba? Solo se espera a los equipos que dan señales
     function hecha(i,r){const p=L.p[i];
       if(p.k=='q'){const v=L.eqs.filter(vive);return v.every(e=>mzDoc(D,e,i).o!=null)}
-      if(p.k=='d'){const o=L.eqs.filter(e=>e!=p.eq&&vive(e));return!vive(p.eq)&&r>8||o.every(e=>mzAcierta(p,mzDoc(D,e,i)))}
+      if(p.k=='d')return!vive(p.eq)&&r>8||(mzDoc(D,p.eq,i).k||0)>=p.w.length;
       if(p.k=='s'){const c=mzCancion(L,i,D);return!!c.gana||c.fin||!vive(p.eq)&&r>8||!c.otros.some(vive)||r>p.j*.8+2.5&&!c.turno&&!c.pul.length}
       if(p.k=='t'||p.k=='m')return!vive(p.eq)&&r>8;
       return false}
@@ -154,7 +155,7 @@ function mezclaViva(){
 
     function que(i){const p=L.p[i],yo=p.eq==eq,q=quien(i),una=q||'Una persona';
       const h={q:'Respondéis todos los equipos. Cuanto antes, más puntos.',
-        d:yo?`Os toca dibujar. ${una} dibuja, sin letras ni números, y los demás equipos lo ven en su móvil.`:`Dibuja: ${chip(p.eq)}<br>Escribid lo que creáis que es. Todos verán vuestros intentos.`,
+        d:yo?`Os toca dibujar. ${una} dibuja todas las palabras que pueda en 60 segundos, sin letras ni números.`:`Dibuja: ${chip(p.eq)}<br>Escribid qué es. La palabra es para quien la acierte primero, y sale otra.`,
         t:yo?`¡Os toca! ${una} describe las palabras a vuestro equipo sin decir las prohibidas.`:`Juega: ${chip(p.eq)}<br>Os sale su carta: vigilad que no digan lo prohibido.`,
         m:yo?`¡Os toca! ${una} hace mímica para vuestro equipo, sin hablar ni hacer ruidos.`:`Juega: ${chip(p.eq)}<br>Os sale su carta. Disfrutad y no la digáis.`,
         s:yo?`Os toca tararear. ${una} tararea bien alto, sin decir la letra, para los demás equipos.`:`Tararea: ${chip(p.eq)}<br>En cuanto la sepáis, pulsad el botón rojo y decidla en voz alta.`}[p.k];
@@ -164,7 +165,7 @@ function mezclaViva(){
     function aviso(i){const p=L.p[i];pita(520,.12);
       P(`${cab(i)}<div class="mid cen">${que(i)}<div class="mz-cu" id="cu"></div></div>`)}
 
-    function pregunta(i){const p=L.p[i];
+    function pregunta(i){const p=L.p[i];visto_('tri2',p.q);
       P(`${cab(i)}${bar}<p>${esc(p.c)}</p><div class="mid"><div class="big" style="font-size:clamp(23px,6.6vw,32px)">${esc(p.q)}</div></div><div class="ops">${p.o.map(o=>`<button data-o>${esc(o)}</button>`).join('')}</div><div id="v"></div>`,
         {'[data-o]':(b,j)=>{const x=t();if(x==null||mio(i).o!=null)return;Object.assign(mio(i),{o:j,t:x});pita(700,.06);guarda()}});let n=0;
       act=()=>{const m=mio(i).o;if(m!=null)$$('[data-o]').forEach((o,j)=>{o.disabled=true;if(j==m){o.style.background='var(--ink)';o.style.color='#fff'}});
@@ -175,27 +176,29 @@ function mezclaViva(){
       const c=cv.getContext('2d'),k=cv.width/512;c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,512,600);c.lineCap=c.lineJoin='round';c.lineWidth=7;let n=0;
       for(const s of S){if(n>=max)break;c.strokeStyle=MZ_COL[s[0]]||'#111';c.beginPath();let x=s.charCodeAt(1)-256,y=s.charCodeAt(2)-256;c.moveTo(x,y);c.lineTo(x+.1,y);n++;
         for(let j=3;j+1<s.length&&n<max;j+=2,n++)c.lineTo(s.charCodeAt(j)-256,s.charCodeAt(j+1)-256);c.stroke()}}
-    const largo=S=>S.reduce((a,s)=>a+(s.length-1)/2,0),trazos=i=>{const z=D[L.p[i].eq]?.z;return z?.i==i?z.s:[]};
+    const largo=S=>S.reduce((a,s)=>a+(s.length-1)/2,0),va=i=>mzDoc(D,L.p[i].eq,i).k||0,trazos=i=>{const z=D[L.p[i].eq]?.z;return z?.i==i&&z.k==va(i)?z.s:[]};
     // Los aciertos se anuncian sin la palabra; los fallos los ve todo el mundo
-    const intentos=i=>{const p=L.p[i];return L.eqs.flatMap(e=>(mzDoc(D,e,i).w||[]).map(w=>[w[0],e,mzIgual(w[1],p.w)?'':w[1]])).sort((a,b)=>b[0]-a[0]).map(([,e,w])=>`<span class="mz-ch mz${e}">${w?`«${esc(w)}»`:`¡${mzEq(e)} acierta!`}</span>`).join('')};
+    const intentos=i=>{const p=L.p[i],k=va(i);return L.eqs.flatMap(e=>(mzDoc(D,e,i).w||[]).filter(w=>w[2]==k).map(w=>[w[0],e,mzIgual(w[1],p.w[k]||'')?'':w[1]])).sort((a,b)=>b[0]-a[0]).map(([,e,w])=>`<span class="mz-ch mz${e}">${w?`«${esc(w)}»`:`¡${mzEq(e)} acierta!`}</span>`).join('')};
+    const ultima=i=>{const x=(mzDoc(D,L.p[i].eq,i).v||[]).slice(-1)[0];return x?`<p class="cen"><b>«${esc(L.p[i].w[x[1]])}»: ${x[0]?mzEq(x[0]):'pasan'}</b></p>`:''};
     function dibujo(i){const p=L.p[i],yo=p.eq==eq;let nn=0;const suena=()=>{const n=L.eqs.reduce((a,e)=>a+(e==eq?0:(mzDoc(D,e,i).w||[]).length),0);if(n>nn)pita(440,.05);nn=n};
-      if(yo){let col=0;if(Y.z?.i!=i)Y.z={i,s:[]};const S=()=>Y.z.s;
-        P(`${cab(i)}${bar}<p class="cen">Dibujad: <b style="font:400 26px var(--cartel)">${esc(p.w)}</b></p><canvas class="mz-cv" aria-label="Lienzo para dibujar"></canvas><div class="tinta">${MZ_COL.map((x,j)=>`<button style="background:${x}" aria-pressed="${!j}" aria-label="${['Negro','Rojo','Azul','Verde','Naranja'][j]}"></button>`).join('')}</div><button id="bo">Borrar todo</button><div class="mz-w" id="w"></div>`,
-          {'.tinta button':(b,j)=>{col=j;$$('.tinta button').forEach(o=>o.setAttribute('aria-pressed',o==b))},'#bo':()=>{Y.z.s=[];guarda();pintaTrazos(cv,S())}});
+      if(yo){let col=0;if(Y.z?.i!=i)Y.z={i,k:mio(i).k||0,s:[]};const S=()=>Y.z.s;
+        P(`${cab(i)}${bar}<p class="cen">Dibujad: <b id="pal" style="font:400 26px var(--cartel)"></b></p><canvas class="mz-cv" aria-label="Lienzo para dibujar"></canvas><div class="tinta">${MZ_COL.map((x,j)=>`<button style="background:${x}" aria-pressed="${!j}" aria-label="${['Negro','Rojo','Azul','Verde','Naranja'][j]}"></button>`).join('')}</div><div class="row"><button id="bo">Borrar</button><button id="pa">Pasar palabra</button></div><div class="mz-w" id="w"></div>`,
+          {'.tinta button':(b,j)=>{col=j;$$('.tinta button').forEach(o=>o.setAttribute('aria-pressed',o==b))},'#bo':()=>{Y.z.s=[];guarda();pintaTrazos(cv,S())},'#pa':()=>pasa(0)});
+        const pasa=(e,x=0)=>{const m=mio(i),k=m.k||0;if(k>=p.w.length||t()==null)return;(m.v=m.v||[]).push([e,k,x]);m.k=k+1;Y.z={i,k:k+1,s:[]};pid=null;if(e){pita(1040,.15);confeti(16,.8)}calma(300);guarda();pintaTrazos(cv,S())};
         const cv=$('.mz-cv');let pid=null,px,py;const pos=e=>{const b=cv.getBoundingClientRect(),f=512/cv.clientWidth,l=v=>Math.max(0,Math.min(511,Math.round(v)));return[l((e.clientX-b.left-cv.clientLeft)*f),l((e.clientY-b.top-cv.clientTop)*f)]};
         const mas=(x,y)=>String.fromCharCode(256+x,256+y);
         cv.onpointerdown=e=>{if(pid!==null||largo(S())>8000)return;pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}[px,py]=pos(e);S().push(col+mas(px,py));guarda();pintaTrazos(cv,S())};
         cv.onpointermove=e=>{if(e.pointerId!==pid||!S().length||largo(S())>8000)return;const c=e.getCoalescedEvents?.()||[];for(const q of c.length?c:[e]){const[x,y]=pos(q);if(Math.hypot(x-px,y-py)<4)continue;px=x;py=y;S()[S().length-1]+=mas(x,y)}sucio=true;pintaTrazos(cv,S())};
         cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===pid){pid=null;guarda()}};pintaTrazos(cv,S());
-        act=()=>{suena();htm('#w',intentos(i)||'Aquí veréis lo que escriben los demás.')};return}
+        act=()=>{suena();const k=mio(i).k||0,g=L.eqs.filter(e=>e!=eq).map(e=>[e,mzAcierta(p,mzDoc(D,e,i),k)]).filter(x=>x[1]).sort((a,b)=>a[1][0]-b[1][0]||a[0]-b[0])[0];if(g&&t()!=null)pasa(g[0],g[1][0]);
+          const q=p.w[mio(i).k||0];txt('#pal',q||'¡Todas!');if(q)visto_('dibuja',q);htm('#w',intentos(i)||ultima(i)||'Aquí veréis lo que escriben los demás.')};return}
       P(`${cab(i)}${bar}<form class="mz-in" id="fo"><input id="in" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="¿Qué es?" aria-label="¿Qué es el dibujo?"><button class="p" id="en">Enviar</button></form><p id="ya" hidden></p><canvas class="mz-cv" aria-label="Dibujo en directo"></canvas><div class="mz-w" id="w"></div><p class="mz-no">Dibuja: ${chip(p.eq)}</p>`);
-      const cv=$('.mz-cv'),inp=$('#in');let vis=0,ya;
+      const cv=$('.mz-cv'),inp=$('#in');let vis=0,ya,ka=0;
       inp.onfocus=()=>{document.body.classList.add('mz-tec');setTimeout(()=>scrollTo(0,0),60)};inp.onblur=()=>document.body.classList.remove('mz-tec');
       $('#en').onpointerdown=e=>e.preventDefault(); // el teclado no se cierra al enviar
-      $('#fo').onsubmit=e=>{e.preventDefault();const v=inp.value.trim().replace(/\s+/g,' '),x=t(),m=mio(i);if(!v||x==null)return;m.w=m.w||[];inp.value='';if(m.w.length>24||mzAcierta(p,m))return;m.w.push([x,v]);pita(mzIgual(v,p.w)?1040:200,.15);guarda()};
-      tic=()=>{const S=trazos(i),n=largo(S);if(n<vis)vis=0;const cw=Math.round(cv.clientWidth*(devicePixelRatio||1));if(vis<n||cw!=cv.width||tic.n!=n){vis+=Math.max(0,Math.min(n-vis,Math.ceil((n-vis)/5)));tic.n=n;pintaTrazos(cv,S,vis)}};
-      act=()=>{suena();const w=mzAcierta(p,mio(i));if(w&&!ya){ya=1;inp.blur();$('#fo').hidden=true;$('#ya').hidden=false;$('#ya').innerHTML='<b style="font:400 26px var(--cartel)">¡Lo tenéis! No lo digáis en voz alta.</b>'}
-        htm('#w',intentos(i))}}
+      $('#fo').onsubmit=e=>{e.preventDefault();const v=inp.value.trim().replace(/\s+/g,' '),x=t(),m=mio(i),k=va(i);if(!v||x==null)return;m.w=m.w||[];inp.value='';if(m.w.length>70||mzAcierta(p,m,k))return;m.w.push([x,v,k]);const si=mzIgual(v,p.w[k]||'');pita(si?1040:200,.15);if(si)confeti(16,.8);guarda()};
+      tic=()=>{const S=trazos(i),n=largo(S);if(n<vis||ka!=va(i)){vis=0;ka=va(i);tic.n=-1}const cw=Math.round(cv.clientWidth*(devicePixelRatio||1));if(vis<n||cw!=cv.width||tic.n!=n){vis+=Math.max(0,Math.min(n-vis,Math.ceil((n-vis)/5)));tic.n=n;pintaTrazos(cv,S,vis)}};
+      act=()=>{suena();const k=va(i);inp.placeholder=mzAcierta(p,mio(i),k)?'¡Bien! Sale otra':`¿Qué es? (${Math.min(k+1,p.w.length)}.ª)`;if(k)visto_('dibuja',p.w[k-1]);htm('#w',intentos(i)||ultima(i))}}
 
     function rafaga(i){const p=L.p[i],c=p.c[p.eq];
       const naipe=y=>p.k=='m'?`<div class="big">${esc(y)}</div>`:`<div class="big">${esc(y[0])}</div><div class="card"><b>Prohibido decir</b><h2 style="line-height:1.35;font-size:24px">${y.slice(1).map(esc).join('<br>')}</h2></div>`;
@@ -231,19 +234,19 @@ function mezclaViva(){
       P(`${cab(i)}<div class="mid" id="c"></div>`);
       act=()=>{const g=puntos(i).g[eq],otro=(p.k=='t'||p.k=='m')&&p.eq!=eq,h=`<h1>${otro?'¡Tiempo!':g?`+${g} puntos`:'Esta vez, nada'}</h1>`;if(g&&!fie){fie=1;confeti(26,1)}let x='';
         if(p.k=='q'){const no=L.eqs.filter(e=>mzDoc(D,e,i).o==null);x=`<p>${esc(p.q)}</p><div class="mz-op">${p.o.map((o,j)=>`<div class="${j==p.ok?'ok':''}"><span>${j==p.ok?'✓ ':''}${esc(o)}</span>${L.eqs.filter(e=>mzDoc(D,e,i).o===j).map(chip).join('')}</div>`).join('')}</div>${no.length?`<p>Sin responder: ${no.map(chip).join(' ')}</p>`:''}`}
-        if(p.k=='d')x=`<p>Era <b style="font:400 28px var(--cartel)">${esc(p.w)}</b></p><canvas class="mz-cv" style="width:170px"></canvas><div class="mz-w" style="max-height:69px">${intentos(i)||'Nadie ha escrito nada.'}</div>`;
+        if(p.k=='d'){const v=mzDoc(D,p.eq,i).v||[],k=va(i);x=`<p>Dibujaba: ${chip(p.eq)}</p><div class="mz-op">${v.slice(-6).map(q=>`<div><span>${esc(p.w[q[1]])}</span>${q[0]?chip(q[0]):'Pasada'}</div>`).join('')}${p.w[k]?`<div><span>${esc(p.w[k])}</span>Sin tiempo</div>`:''}</div>`}
         if(p.k=='s'){const c=mzCancion(L,i,D);x=`<p>Era</p><div class="big">${esc(c.c[0])}</div><p>${esc(c.c[1])}</p><h2>${c.gana?`La ha sacado ${mzEq(c.gana[0])}`:'No la ha sacado nadie'}</h2>`}
         if(p.k=='t'||p.k=='m'){const n=mzDoc(D,p.eq,i).h||0;x=`<p>${chip(p.eq)} ${n} ${n==1?'acierto':'aciertos'}</p>`};
-        const n=h+x+tablaP(i,1);if($('#c')._h!=n){htm('#c',n);if(p.k=='d')pintaTrazos($('.mz-cv'),trazos(i))}}}
+        const n=h+x+tablaP(i,1);htm('#c',n)}}
 
     function fin(){P(`${top_(tit)}<div class="mid" id="c"><h1 class="cen">Contando puntos…</h1></div><button id="mk">Ver el marcador del grupo</button><button class="p" id="s">Otra partida</button>`,
         {'#mk':()=>location.hash='grupo','#s':async b=>{b.disabled=true;txt('#s','Entrando…');try{const r=await mzIns({tipo:'entra',eq,tel,n:0,d:{h:Math.round(mzAhora())},viejo:id});if(!vivo())return;viejo=id;const m=r.e.find(e=>e.eq==eq);m?.tel==tel&&!r.s.t0?sala(r,eq):elige(r,'Elegid equipo para la nueva partida.')}catch{b.disabled=false;txt('#s','Otra partida');mal()}}});let ya;
       // Se espera a tener los últimos documentos de todos antes de dar el ganador y guardarlo
       act=()=>{if(!fresco)return;const R=puntos(nT-1),m=Math.max(...Object.values(R.tot)),g=L.eqs.filter(e=>R.tot[e]==m);
-        const risas=L.p.flatMap((p,i)=>p.k=='d'?L.eqs.flatMap(e=>(mzDoc(D,e,i).w||[]).filter(w=>!mzIgual(w[1],p.w)).slice(-1).map(w=>`<div>${chip(e)} vio «${esc(w[1])}» y era «${esc(p.w)}»</div>`)):[]).slice(0,4);
+        const risas=L.p.flatMap((p,i)=>p.k=='d'?L.eqs.flatMap(e=>(mzDoc(D,e,i).w||[]).filter(w=>p.w[w[2]]&&!mzIgual(w[1],p.w[w[2]])).slice(-1).map(w=>`<div>${chip(e)} vio «${esc(w[1])}» y era «${esc(p.w[w[2]])}»</div>`)):[]).slice(0,4);
         htm('#c',`<h1>${m?g.length>1?'¡Empate!':`¡Gana ${mzEq(g[0])}!`:'Nadie ha puntuado'}</h1>${tablaP(nT-1)}${risas.length?`<h2>Lo que visteis en los dibujos</h2><div class="card" style="display:grid;gap:6px">${risas.join('')}</div>`:''}`);
         if(!ya){ya=1;if(m)confeti(110,2.4);[660,880,1100].forEach((f,k)=>setTimeout(()=>vivo()&&pita(f,.18),k*170));
-          if(!G.h?.some(h=>h.id==id)&&!pend.some(x=>x[1].id==id)&&el()-mzTotal(L)<3600)apunta('mix',L.eqs.map(e=>({n:mzEq(e),j:L.j?.[e]||[],p:Math.max(0,Math.min(999,R.tot[e]))})),{},id)}};
+          if(!G.h?.some(h=>h.id==id)&&!pend.some(x=>x[1].id==id)&&el()-mzTotal(L)<3600)apunta(L.m||'mix',L.eqs.map(e=>({n:mzEq(e),j:L.j?.[e]||[],p:Math.max(0,Math.min(999,R.tot[e]))})),{},id)}};
       tic=()=>{if(fresco&&!ya)act();if(nueva)txt('#s','Entrar en la nueva partida')}}
     cada(80,paso);cada(120,ciclo);paso()}
   abre()}
