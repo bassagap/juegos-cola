@@ -57,7 +57,7 @@ def estado(v):
     if not s:
         return out(200, {"s": None, "p": []})
     return out(200, {"s": {"id": s["id"], "t0": s.get("t0"), "q": json.loads(s.get("q", "[]"))},
-                     "p": [{k: i[k] for k in ("n", "eq", "p", "ok")} for i in q(v + "#" + s["id"])]})
+                     "p": [{k: i[k] for k in ("n", "eq", "p", "ok", "i")} for i in q(v + "#" + s["id"])]})
 
 
 def handler(e, _):
@@ -82,16 +82,16 @@ def handler(e, _):
             return estado(v)
         n, eq = txt(b["n"], 16), num(b["eq"], 4)
         if ti == "entra":
-            if num(b.get("v", 0), 9) < 2:
+            if num(b.get("v", 0), 9) < 3:
                 raise ValueError
-            fin = s and (s["t0"] + (len(json.loads(s["q"])) * PASO + 90) * 1000 if "t0" in s else s["c"] + 3600000)
+            fin = s and (s["t0"] + (len(json.loads(s["q"])) * 40 + 90) * 1000 if "t0" in s else s["c"] + 3600000)
             if not s or s["id"] == b.get("viejo") or ya > fin:
                 nueva = {"g": v, "s": "S", "id": uuid.uuid4().hex[:12], "c": ya}
                 pon(nueva, "id = :i" if s else "attribute_not_exists(s)", **({"i": s["id"]} if s else {}))
                 s = sala(v)
             i, p, ok = 0, 0, 0
         elif ti == "punto" and s and s["id"] == b["id"]:
-            i, p, ok = num(b["i"], 15), num(b["p"], 15000), num(b["ok"], 15)
+            i, p, ok = num(b["i"], 15), num(b["p"], 15000), num(b["ok"], 99)
         else:
             return estado(v)
         d = v + "#" + s["id"]
