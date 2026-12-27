@@ -235,7 +235,7 @@ function tabla(P){const T=EQ.map((n,i)=>{const j=P.filter(x=>x.eq==i+1);return j
 const filas=(l,yo)=>l.map((e,i)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;${e.j.includes(yo)?'font-weight:900;text-decoration:underline':''}"><span>${i+1}. ${esc(e.n)}</span><span>${e.p}</span></div>`).join('');
 function duelo(){
   const my=++duN,vivo=()=>my==duN&&location.hash=='#duelo';
-  const reglas='<p>Todos a la vez. En el trivial, cada uno con su móvil: quince preguntas, y cuanto antes aciertes, más puntos. Si respondéis todos, se pasa a la siguiente sin esperar. En el tabú, un móvil por equipo.</p>';
+  const reglas='<p>Todos a la vez. En el trivial, cada uno con su móvil: quince preguntas. Todas valen lo mismo: 80 puntos por acertar y hasta 20 más por rapidez. Si respondéis todos, se pasa a la siguiente sin esperar. En el tabú, un móvil por equipo.</p>';
   if(!G||G.j.length<2)return pinta(`${top_('Duelo en directo')}<div class="mid"><h1>Duelo en directo</h1>${reglas}<p>${G?'Añadid antes los nombres al grupo.':'Para jugar a la vez necesitáis un grupo. Una persona lo crea y los demás entran con su enlace.'}</p></div><button class="p" id="s">${G?'Añadir nombres':'Crear o entrar en un grupo'}</button>`,{...X,'#s':()=>location.hash='grupo'});
   let yo=mem.get('yo'),eq=G.e?.[yo]||mem.get('eq')||0,viejo;
   const mal=e=>{if(vivo()){const p=$('#e');if(p)p.textContent='No hay conexión ahora mismo. Vuelve a intentarlo.'}};
@@ -268,7 +268,7 @@ function duelo(){
       if(f=='f'){limpia();if(M.i>=0)punto();return acaba()}
       const q=s.q[i],bien=q[6],ops=q.slice(2,6).filter(o=>o!='-'),cab=`${top_('',`${i+1} de ${n} · ${M.p} puntos`)}`;
       if(f=='q'){pinta(`${cab}<div class="bar"><div></div></div><p>${esc(q[0])}</p><div class="mid"><div class="big" style="font-size:clamp(24px,7vw,34px)">${esc(q[1])}</div></div><div class="ops">${ops.map(o=>`<button data-o>${esc(o)}</button>`).join('')}</div><p id="e" role="status">&nbsp;</p>`,
-        {...X,'[data-o]':(b,j)=>{const t=(Date.now()+off-s.t0)/1000-i*PASO;if(M.i>=i||t>SEG)return;const ok=j==bien,g=ok?500+Math.round(500*(1-t/SEG)):0;M={...M,i,sel:j,g,p:M.p+g,ok:M.ok+ok};mem.set('du',M);marca();punto()}});
+        {...X,'[data-o]':(b,j)=>{const t=(Date.now()+off-s.t0)/1000-i*PASO;if(M.i>=i||t>SEG)return;const ok=j==bien,g=ok?80+Math.round(20*(1-t/SEG)):0;M={...M,i,sel:j,g,p:M.p+g,ok:M.ok+ok};mem.set('du',M);marca();punto()}});
         const marca=()=>{$$('[data-o]').forEach((o,x)=>{o.disabled=true;if(x==M.sel){o.style.background='var(--ink)';o.style.color='#fff'}});$('#e').textContent='Respuesta enviada. A esperar a los demás.'};if(M.i==i)marca();return}
       const mia=M.i==i,ac=mia&&M.sel==bien;if(mia)pita(ac?1040:200,.2);else{M={...M,i,sel:-1,g:0};mem.set('du',M);punto()}
       pinta(`${cab}<div class="mid"><h1>${ac?`¡Bien! +${M.g}`:mia?'¡Fallo!':'¡Tiempo!'}</h1><p>La respuesta es</p><div class="big">${esc(ops[bien])}</div><div class="card" id="rk">Contando puntos…</div></div>`,X);
@@ -294,7 +294,7 @@ function duelo(){
     const mira=(ult)=>setTimeout(async()=>{try{const d=await dapi();if(!vivo()||!$('#rk')||!$('#g')||d.s?.id!=id)return;const T=tabla(d.p),m=T[0]?.p||0,g=T.filter(e=>e.p==m);
         $('#g').textContent=m?(g.length>1?'¡Empate!':`¡Gana ${g[0].n}!`):'Nadie ha puntuado';$('#rk').innerHTML=filas(T,yo);
         if(d.p.some(x=>x.eq))$('#ind').innerHTML=`<h2>Por persona</h2><div class="card">${filas(d.p.map(x=>({n:x.n,j:[x.n],p:x.p})).sort((a,b)=>b.p-a.p),yo)}</div>`;
-        if(ult)apunta('duelo',T.slice(0,20).map(e=>({n:e.n,j:e.j,p:Math.min(999,tb?e.p:Math.round(e.p/20))})),{},id);else mira(1)}catch{if($('#g'))$('#g').textContent='Sin conexión'}},ult?3500:1500+Math.random()*800);mira(0)}
+        if(ult)apunta('duelo',T.slice(0,20).map(e=>({n:e.n,j:e.j,p:Math.min(999,tb?e.p:Math.round(e.p/2))})),{},id);else mira(1)}catch{if($('#g'))$('#g').textContent='Sin conexión'}},ult?3500:1500+Math.random()*800);mira(0)}
   // Si hay un duelo en marcha y este móvil ya estaba dentro, vuelve a él
   const M=mem.get('du');elige();if(M&&yo&&M.yo==yo)dapi().then(d=>{if(vivo()&&d.s?.id==M.id&&d.s.t0&&d.ahora<+d.s.t0+d.s.q.length*PASO*1000&&$('[data-q]'))corre(d.s)}).catch(()=>{})}
 
