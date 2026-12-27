@@ -13,7 +13,10 @@ function saca(k,lista,filtro){
 function pita(f=880,d=.08,v=.15){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='square';g.gain.value=v;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
 async function despierta(){try{lock=await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&location.hash)despierta()});
-function pinta(html,acc={},boom){const k=location.hash.slice(1).split('/')[0],b=document.body;app.innerHTML=html;b.className=boom?'boom':k?'':'home';
+// Tras cambiar la pantalla se ignoran los toques un momento: un doble toque no puede pulsar el botón siguiente
+let quieto=0;const calma=(ms=450)=>{quieto=Date.now()+ms};
+document.addEventListener('click',e=>{if(Date.now()<quieto){e.stopPropagation();e.preventDefault()}},true);
+function pinta(html,acc={},boom){calma();const k=location.hash.slice(1).split('/')[0],b=document.body;app.innerHTML=html;b.className=boom?'boom':k?'':'home';
   if(k&&k!='grupo')b.dataset.juego=k;else delete b.dataset.juego;
   document.documentElement.style.setProperty('--bg',`var(--c-${boom?'boom':k&&k!='grupo'?k:'home'})`);
   for(const k in acc)$$(k).forEach((e,i)=>e.onclick=()=>acc[k](e,i));scrollTo(0,0)}
@@ -53,7 +56,8 @@ async function api(c,b){
   const j=await r.json();if(!r.ok){const e=Error(j.error);e.st=r.status;throw e}return j}
 async function trae(){if(!G)return;const c=G.c,d=await api(c);if(G?.c!=c)return;G={c,j:d.jugadores,h:d.partidas};guardaG()}
 async function envia(){if(enviando)return;enviando=1;try{while(pend.length){const[c,b]=pend[0];try{await api(c,b)}catch(e){if(!e.st||e.st>=429)break}pend.shift();mem.set('pend',pend)}}finally{enviando=0}}
-addEventListener('online',envia);
+addEventListener('online',()=>envia().then(trae).then(()=>{if(location.hash.startsWith('#grupo')&&$('#nom')&&!$('#nom').value)marcador()}).catch(()=>{}));
+const llano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function apunta(juego,equipos,cat={}){if(!G)return;
   const b={tipo:'partida',id:Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0'),juego,equipos,cat};
   pend.push([G.c,b]);mem.set('pend',pend);G.h.push({id:b.id,t:Date.now()/1000,juego,equipos,cat});guardaG();envia()}
@@ -62,12 +66,12 @@ function grupo(cod){
   cod=(cod||'').toUpperCase();
   if(/^[A-HJ-NP-Z2-9]{6}$/.test(cod)&&G?.c!=cod){
     pinta(`${top_('Grupo')}<div class="mid"><h1>Entrando…</h1><p id="e" role="status"></p></div>`,X);
-    return api(cod).then(d=>{G={c:cod,j:d.jugadores,h:d.partidas};guardaG();if(location.hash.startsWith('#grupo'))marcador()}).catch(e=>{const p=$('#e');if(p){$('h1').textContent='No se ha podido entrar';p.innerHTML=e.st==404?'Ese grupo no existe. Revisa el código.':'Parece que no hay cobertura. Vuelve a intentarlo.';p.insertAdjacentHTML('afterend','<button class="p" id="o">Reintentar</button>');$('#o').onclick=()=>grupo(cod)}})}
+    return api(cod).then(d=>{G={c:cod,j:d.jugadores,h:d.partidas};guardaG();if(location.hash.startsWith('#grupo'))marcador()}).catch(e=>{const p=$('#e');if(p){$('h1').textContent='No se ha podido entrar';p.innerHTML=e.st==404?'Ese grupo no existe. Revisa el código.':'Parece que no hay cobertura. Vuelve a intentarlo.';p.insertAdjacentHTML('afterend','<button class="p" id="o">'+(e.st==404?'Escribir otro código':'Reintentar')+'</button>');$('#o').onclick=()=>e.st==404?location.hash='grupo':grupo(cod)}})}
   if(G){marcador();return Promise.resolve(envia()).then(trae).then(()=>{if(location.hash.startsWith('#grupo')&&!$('#nom')?.value)marcador()}).catch(()=>{const p=$('#e');if(p)p.textContent='Sin conexión: se ve lo último guardado en este móvil.'})}
   pinta(`${top_('Grupo')}<h1>Vuestro grupo</h1><p>Un grupo guarda los nombres, reparte los equipos al azar y lleva el marcador para todos los móviles.</p><button class="p" id="c">Crear un grupo</button>
   <b style="margin-top:14px">¿Ya tenéis código?</b><input id="k" maxlength="6" placeholder="ABC234" aria-label="Código del grupo" autocomplete="off" autocapitalize="characters"><button id="u">Entrar</button><p id="e" role="status"></p><p>Quien tenga el código ve los nombres y los resultados. Se borran solos a los 90 días.</p>`,
   {...X,'#c':async b=>{b.disabled=true;b.textContent='Creando…';try{const L='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(6))].map(n=>L[n%32]).join('');await api(c,{tipo:'grupo'});G={c,j:[],h:[]};guardaG();marcador()}catch{b.disabled=false;b.textContent='Crear un grupo';$('#e').textContent='No se ha podido crear. Mira si tienes cobertura.'}},
-   '#u':()=>{const c=$('#k').value.trim().toUpperCase();/^[A-HJ-NP-Z2-9]{6}$/.test(c)?location.hash='grupo/'+c:$('#e').textContent='El código tiene seis letras o números.'}})}
+   '#u':()=>{const c=$('#k').value.trim().toUpperCase();/^[A-HJ-NP-Z2-9]{6}$/.test(c)?location.hash='grupo/'+c:$('#e').textContent=c.length==6?'Los códigos no llevan 0, 1, I ni O. Revísalo.':'El código tiene seis letras o números.'}})}
 function marcador(){
   const v={},duo={},cat={};G.j.forEach(n=>v[n]=0);
   for(const p of G.h){const m=Math.max(...p.equipos.map(e=>e.p));
@@ -83,7 +87,7 @@ function marcador(){
   <h2>Últimas partidas</h2><div class="card">${[...G.h].sort((a,b)=>b.t-a.t).slice(0,8).map(p=>{const m=Math.max(...p.equipos.map(e=>e.p));return fila(JUEGOS[p.juego]?.[0]||'',m>0?p.equipos.filter(e=>e.p==m).map(e=>esc(e.n)).join(', '):'Sin puntos')}).join('')}</div>`:''}
   ${G.j.length?'<button id="q">Quitar a alguien</button>':''}<button id="sal">Salir de este grupo</button>`,
   {...X,'#sh':e=>comparte(enlace(),`Entra en nuestro grupo de juegos: ${G.c}`,e),
-   '#mas':async b=>{const n=$('#nom').value.replace(/[^\p{L}\p{N}_ .'-]/gu,'').trim();if(!n)return;if(G.j.some(x=>x.toLowerCase()==n.toLowerCase()))return $('#e').textContent='Ese nombre ya está. Añade la inicial del apellido.';b.disabled=true;
+   '#mas':async b=>{const n=$('#nom').value.replace(/[^\p{L}\p{N}_ .'-]/gu,'').trim();if(!n)return $('#e').textContent='Escribe un nombre con letras.';if(G.j.some(x=>llano(x)==llano(n)))return $('#e').textContent='Ese nombre ya está. Añade la inicial del apellido.';b.disabled=true;
      try{await api(G.c,{tipo:'jugador',nombre:n});G.j.push(n);guardaG();const y=scrollY;marcador();scrollTo(0,y);$('#nom').focus();$('#e').textContent=`${n} ya está en el grupo.`}catch{b.disabled=false;$('#e').textContent='No se ha podido guardar. Mira si tienes cobertura.'}},
    '#q':()=>pinta(`${top_('Grupo')}<h1>¿A quién quitamos?</h1><p>Sus victorias se conservan en el historial.</p><div class="ops">${G.j.map(n=>`<button data-n>${esc(n)}</button>`).join('')}</div><button class="p" id="v">Volver</button><p id="e" role="status"></p>`,{...X,'#v':marcador,'[data-n]':async(b,i)=>{b.disabled=true;try{await api(G.c,{tipo:'quitar',nombre:G.j[i]});G.j.splice(i,1);guardaG();marcador()}catch{b.disabled=false;$('#e').textContent='No se ha podido quitar. Mira si tienes cobertura.'}}}),
    '#sal':()=>{if(confirm(`¿Salir del grupo ${G.c}? Los resultados siguen ahí y puedes volver con el código.`)){G=null;guardaG();location.hash=''}}});
@@ -91,7 +95,7 @@ function marcador(){
 // Apunta quién ha ganado en los juegos sin equipos
 const ANOTA=()=>G?.j.length?'<button id="an">Apuntar quién ha ganado</button>':'';
 function anota(k,sig){limpia();pinta(`${top_(JUEGOS[k][0])}<h1>¿Quién ha ganado?</h1><p>Puedes marcar a más de una persona.</p><div class="ops seg" style="grid-template-columns:1fr 1fr">${G.j.map(n=>`<button data-n aria-pressed="false">${esc(n)}</button>`).join('')}</div><div class="mid"></div><button class="p" id="s">Guardar</button>`,
-  {...X,'[data-n]':b=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true'),'#s':()=>{const g=G.j.filter((_,i)=>$$('[data-n]')[i].getAttribute('aria-pressed')=='true');if(g.length)apunta(k,g.map(n=>({n,j:[n],p:1})));sig()}})}
+  {...X,'[data-n]':b=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true'),'#s':()=>{const g=G.j.filter((_,i)=>$$('[data-n]')[i].getAttribute('aria-pressed')=='true');if(!g.length)return sig();apunta(k,g.map(n=>({n,j:[n],p:1})));pinta(`${top_(JUEGOS[k][0])}<div class="mid"><h1>Guardado</h1><p class="big">${g.map(esc).join(', ')}</p>${navigator.onLine?'':'<p>Se enviará cuando vuelva la cobertura.</p>'}</div><button class="p" id="s">Seguir jugando</button>`,{...X,'#s':sig})}})}
 
 async function comparte(url,text,b){
   if(navigator.share){try{await navigator.share({title:text,text,url})}catch{}return}
@@ -114,39 +118,40 @@ const listas=T=>T.map(t=>`<div><b>${t.n}</b>: ${t.j.map(esc).join(', ')}</div>`)
 function prepara(k){
   const S={eq:2,np:k=='tabu'?3:6,cat:'Todo'},cats=['Todo',...new Set(TRIVIAL.map(q=>q[0]))],hay=()=>G&&G.j.length>=S.eq*2;let T;
   const viejo=mem.get('p-'+k);
-  const mezcla=()=>{T=hay()?reparte(S.eq):EQ.slice(0,S.eq).map(n=>({n,j:[]}));$('#li').innerHTML=hay()?listas(T):'Repartíos como queráis. Si creáis un grupo con los nombres, los equipos salen al azar.';$('#rb').hidden=!hay()};
-  pinta(`${top_(JUEGOS[k][0])}<h1>${JUEGOS[k][0]}</h1><p>${TXT[k]}</p>${viejo?'<button id="se">Seguir la partida anterior</button>':''}
+  const mezcla=()=>{T=hay()?reparte(S.eq):EQ.slice(0,S.eq).map(n=>({n,j:[]}));$('#li').innerHTML=hay()?listas(T):(G?`Para ${S.eq} equipos al azar hacen falta ${S.eq*2} nombres y tenéis ${G.j.length}. Añadidlos en el grupo o repartíos: `:'Si creáis un grupo con los nombres, los equipos salen al azar. Si no, repartíos: ')+`decidid quiénes sois ${T.map(e=>e.n).join(', ').replace(/, ([^,]*)$/,' y $1')}.`;$('#rb').hidden=!hay()};
+  pinta(`${top_(JUEGOS[k][0])}<h1>${JUEGOS[k][0]}</h1><p>${TXT[k]}</p>${viejo?'<button class="p" id="se">Seguir la partida a medias</button>':''}
   <b>Equipos</b>${seg('eq',[2,3,4],2)}<div class="card" id="li"></div><button id="rb">Volver a repartir</button>
   <b>Rondas</b>${seg('np',k=='tabu'?[2,3,4]:[3,6,9],S.np)}
   ${k=='trivial'?`<b>Tema</b><div class="seg" id="cat" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${cats.map(c=>`<button data-v="${c}" aria-pressed="${c=='Todo'}">${c}</button>`).join('')}</div>`:''}
-  <div class="mid"></div><button class="p" id="s">Empezar</button>`,
-  {...X,'#rb':mezcla,'#se':()=>juega(viejo),'#s':()=>juega({k,T,np:S.np,cat:S.cat,n:0,pts:T.map(()=>0),st:{},ord:k=='mix'?baraja(Object.keys(TIPOS)):[k]})});segs(S,mezcla);mezcla()}
+  <div class="mid"></div><button class="${viejo?'':'p'}" id="s">${viejo?'Empezar otra':'Empezar'}</button>`,
+  {...X,'#rb':mezcla,'#se':()=>juega(viejo),'#s':()=>(!viejo||confirm('Se perderá la partida a medias. ¿Empezar otra?'))&&juega({k,T,np:S.np,cat:S.cat,n:0,pts:T.map(()=>0),st:{},ord:k=='mix'?baraja(Object.keys(TIPOS)):[k]})});segs(S,mezcla);mezcla()}
 function juega(P){
   const{k,T,ord}=P,tot=T.length*P.np;
   const marc=t=>`<div class="pts">${T.map((e,i)=>`<span class="${i==t?'on':''}">${e.n} ${P.pts[i]}</span>`).join('')}</div>`;
   const turno=()=>{limpia();if(P.n>=tot)return fin();mem.set('p-'+k,P);
     const t=P.n%T.length,r=Math.floor(P.n/T.length),tipo=ord[r%ord.length];
     if(tipo=='trivial')return pregunta(t);if(tipo=='vf')return verdad(t);if(k=='tabu')return rafaga(t,r);return prueba(t,r,tipo)};
+  const salva=()=>mem.set('p-'+k,{...P,n:P.n+1});
   const sigue=()=>{P.n++;turno()};
   const cab=t=>`${top_('',`Turno ${P.n+1} de ${tot}`)}${marc(t)}`;
-  const quien=(t,r)=>T[t].j.length?esc(T[t].j[r%T[t].j.length]):'Una persona';
+  const quien=(t,r)=>T[t].j.length?esc(T[t].j[r%T[t].j.length]):'Una persona del equipo';
   function pregunta(t){const q=saca('trivial',TRIVIAL,P.cat=='Todo'?null:x=>x[0]==P.cat),ops=baraja(q.slice(2));
-    pinta(`${cab(t)}<div class="bar"><div></div></div><p><b>Responden: ${T[t].n}</b>, ${q[0].toLowerCase()}</p><div class="mid"><div class="big" style="font-size:clamp(24px,7vw,34px)">${q[1]}</div></div>
+    pinta(`${cab(t)}<div class="bar"><div></div></div><h2>Responden: ${T[t].n}</h2><p>${q[0]}</p><div class="mid"><div class="big" style="font-size:clamp(24px,7vw,34px)">${q[1]}</div></div>
       <div class="ops">${ops.map(o=>`<button data-o>${o}</button>`).join('')}</div><button class="p" id="s" hidden>Siguiente</button>`,{...X,'[data-o]':(e,i)=>res(i),'#s':sigue});
     const res=i=>{limpia();const ok=ops[i]==q[2],c=P.st[q[0]]=P.st[q[0]]||[0,0];c[1]++;if(ok){c[0]++;P.pts[t]++;pita(1040,.15)}else if(i>=0)pita(200,.3);
       $$('[data-o]').forEach((b,j)=>{b.disabled=true;if(ops[j]==q[2]){b.className='ok';b.textContent='✓ '+ops[j]}else if(j==i){b.className='no';b.textContent='✗ '+ops[j]}});
-      $('.pts').outerHTML=marc(t);$('#s').hidden=false;$('#s').scrollIntoView({block:'end'})};
+      calma();salva();$('.pts').outerHTML=marc(t);$('#s').hidden=false;$('#s').scrollIntoView({block:'end'})};
     cuenta(30,()=>res(-1))}
   function verdad(t){const q=saca('vf',VF);
-    pinta(`${cab(t)}<span class="sello">Verdadero o falso</span><p><b>Responden: ${T[t].n}</b></p><div class="mid"><div class="big">${q[0]}</div><div id="r"></div></div><div class="row" id="vf"><button data-v>Verdadero</button><button data-v>Falso</button></div><button class="p" id="s" hidden>Siguiente</button>`,
-    {...X,'#s':sigue,'[data-v]':(b,i)=>{const ok=(i==0)==!!q[1];if(ok){P.pts[t]++;pita(1040,.15)}else pita(200,.3);$('.pts').outerHTML=marc(t);$('#vf').hidden=true;$('#s').hidden=false;$('#r').innerHTML=`<div class="card"><h2>${ok?'¡Acierto!':'¡Fallo!'} Es ${q[1]?'verdadero':'falso'}</h2><p>${q[2]}</p></div>`}})}
+    pinta(`${cab(t)}<span class="sello">Verdadero o falso</span><h2>Responden: ${T[t].n}</h2><div class="mid"><div class="big">${q[0]}</div><div id="r"></div></div><div class="row" id="vf"><button data-v>Verdadero</button><button data-v>Falso</button></div><button class="p" id="s" hidden>Siguiente</button>`,
+    {...X,'#s':sigue,'[data-v]':(b,i)=>{const ok=(i==0)==!!q[1];if(ok){P.pts[t]++;pita(1040,.15)}else pita(200,.3);calma();salva();$('.pts').outerHTML=marc(t);$('#vf').hidden=true;$('#s').hidden=false;$('#r').innerHTML=`<div class="card"><h2>${ok?'¡Acierto!':'¡Fallo!'} Es ${q[1]?'verdadero':'falso'}</h2><p>${q[2]}</p></div>`}})}
   // Dibujo, mímica, tabú y tararea: una persona mira la carta y tiene 60 segundos
   function prueba(t,r,tipo){let c;
     const todos=tipo=='tararea',regla={dibuja:'dibuja en el móvil. Sin letras ni números.',mimica:'hace mímica. Sin hablar ni hacer ruidos.',tabu:'describe la palabra sin decir las prohibidas.',tararea:'tararea la canción sin decir la letra. Adivinan todos los equipos.'}[tipo];
     const nueva=()=>{c=tipo=='dibuja'?[saca('dibuja',DIBUJA)]:tipo=='mimica'?[saca('mimica',MIMICA)]:tipo=='tabu'?saca('tabu',TABU):saca('tararea',TARAREA)};
     const carta=()=>`<div class="big">${c[0]}</div>${tipo=='tararea'?`<p>${c[1]}</p>`:tipo=='tabu'?`<div class="card"><b>Prohibido decir</b><p>${c.slice(1).join(', ')}</p></div>`:''}`;
-    pinta(`${cab(t)}<span class="sello">${TIPOS[tipo]}</span><div class="mid"><h1>${T[t].n}</h1><p><b>${quien(t,r)}</b> coge el móvil y ${regla}</p><div id="c" class="cen"></div></div><button id="ot" hidden>Cambiar la carta</button><button class="p" id="s">Ver la carta en secreto</button>`,
-    {...X,'#ot':()=>{nueva();$('#c').innerHTML=carta();$('#ot').hidden=true},'#s':()=>{nueva();$('#c').innerHTML=carta();$('#ot').hidden=false;$('#s').textContent='Empezar: 60 segundos';$('#s').onclick=va}});
+    pinta(`${cab(t)}<span class="sello">${TIPOS[tipo]}</span><div class="mid"><h1>Turno de ${T[t].n}</h1><p><b>${quien(t,r)}</b> coge el móvil y ${regla}</p><div id="c" class="cen"></div></div><button id="ot" hidden>Cambiar la carta</button><button class="p" id="s">Ver la carta en secreto</button>`,
+    {...X,'#ot':()=>{nueva();$('#c').innerHTML=carta();$('#ot').hidden=true},'#s':()=>{nueva();$('#c').innerHTML=carta();$('#ot').hidden=false;calma();$('#s').textContent='Empezar: 60 segundos';$('#s').onclick=va}});
     function va(){
       if(tipo=='dibuja'){const col=['#111111','#d9001b','#0b5bd3','#0a8a3a','#ff9500'];
         pinta(`${top_('',`Dibuja: ${T[t].n}`)}<div class="bar"><div></div></div><canvas class="lienzo" aria-label="Lienzo para dibujar"></canvas><div class="tinta">${col.map((x,i)=>`<button style="background:${x}" aria-pressed="${!i}" aria-label="${['Negro','Rojo','Azul','Verde','Naranja'][i]}"></button>`).join('')}</div><div class="row"><button id="bo">Borrar</button><button class="p" id="s">¡Listo!</button></div>`,
@@ -161,35 +166,36 @@ function juega(P){
     function fallo(){limpia();const gana=i=>{if(i>=0){P.pts[i]++;pita(1040,.15)}sigue()};
       pinta(`${cab(t)}<div class="mid cen"><p>La respuesta era</p><div class="big">${c[0]}</div><h2>${todos?'¿Quién la ha adivinado?':'¿La han adivinado a tiempo?'}</h2></div><div class="ops">${todos?T.map(e=>`<button data-g>${e.n}</button>`).join(''):'<button class="ok" data-g>Sí, un punto</button>'}<button id="na">${todos?'Nadie':'No'}</button></div>`,{...X,'[data-g]':(b,i)=>gana(todos?i:t),'#na':()=>gana(-1)})}}
   function rafaga(t,r){let n=0;
-    pinta(`${cab(t)}<div class="mid"><h1>${T[t].n}</h1><p><b>${quien(t,r)}</b> coge el móvil y describe las palabras. Alguien de otro equipo mira la pantalla y vigila.</p></div><button class="p" id="s">Empezar: 60 segundos</button>`,{...X,'#s':()=>{
+    pinta(`${cab(t)}<div class="mid"><h1>Turno de ${T[t].n}</h1><p><b>${quien(t,r)}</b> coge el móvil y describe las palabras. Alguien de otro equipo mira la pantalla y vigila.</p></div><button class="p" id="s">Empezar: 60 segundos</button>`,{...X,'#s':()=>{
       const carta=()=>{const c=saca('tabu',TABU);$('#c').innerHTML=`<div class="big">${c[0]}</div><div class="card"><b>Prohibido decir</b><h2 style="line-height:1.4;font-size:24px">${c.slice(1).join('<br>')}</h2></div>`;$('#n').textContent='Aciertos: '+n};
       pinta(`${top_('','<span id="n"></span>')}<div class="bar"><div></div></div><div class="mid cen" id="c"></div><div class="row"><button id="no">Pasar</button><button class="p" id="si">¡Acierto!</button></div>`,{...X,'#si':()=>{n++;pita(1040,.1);carta()},'#no':carta});carta();
-      cuenta(60,()=>{P.pts[t]+=n;pinta(`${cab(t)}<div class="mid cen"><h1>¡Tiempo!</h1><div class="big">${n} ${n==1?'acierto':'aciertos'}</div></div><button class="p" id="s">Siguiente equipo</button>`,{...X,'#s':sigue})})}})}
+      cuenta(60,()=>{P.pts[t]+=n;salva();pinta(`${cab(t)}<div class="mid cen"><h1>¡Tiempo!</h1><div class="big">${n} ${n==1?'acierto':'aciertos'}</div></div><button class="p" id="s">Siguiente equipo</button>`,{...X,'#s':sigue});calma(1200)})}})}
   function fin(){mem.set('p-'+k,null);apunta(k,T.map((e,i)=>({n:e.n,j:e.j,p:P.pts[i]})),P.st);final(k,T,P.pts,()=>JUEGOS[k][2]())}
   turno()}
 function final(k,T,pts,otra){const m=Math.max(...pts),g=T.filter((_,i)=>pts[i]==m);
-  pinta(`${top_(JUEGOS[k][0])}<div class="mid"><h1>${g.length>1?'¡Empate!':`¡Gana ${g[0].n}!`}</h1><div class="card">${T.map((e,i)=>[e,pts[i]]).sort((a,b)=>b[1]-a[1]).map(([e,p])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0"><span><b>${e.n}</b>${e.j.length?`<br>${e.j.map(esc).join(', ')}`:''}</span><b>${p}</b></div>`).join('')}</div>${GUARDADO()}</div>${G?'<button id="ma">Ver el marcador</button>':''}<button class="p" id="s">Otra partida</button>`,{...X,'#s':otra,'#ma':()=>location.hash='grupo'})}
+  pinta(`${top_(JUEGOS[k][0])}<div class="mid"><h1>${g.length>1?'¡Empate!':`¡Gana ${g[0].n}!`}</h1><div class="card">${T.map((e,i)=>[e,pts[i]]).sort((a,b)=>b[1]-a[1]).map(([e,p])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0"><span><b>${e.n}</b>${e.j.length?`<br>${e.j.map(esc).join(', ')}`:''}</span><b>${p}</b></div>`).join('')}</div>${GUARDADO()}</div>${G?'<button id="mk">Ver el marcador</button>':''}<button class="p" id="s">Otra partida</button>`,{...X,'#s':otra,'#mk':()=>location.hash='grupo'})}
 
 function parejas(){
-  let n=7,T;const con=G&&G.j.length>=4;
+  const viejo=mem.get('p-parejas');let n=7,T;const con=G&&G.j.length>=4;
   const mezcla=()=>{if(con){n=Math.floor(G.j.length/2);T=reparte(n,'Pareja')}else T=[...Array(n)].map((_,i)=>({n:'Pareja '+(i+1),j:[]}));$('#li').innerHTML=con?listas(T):`${n} parejas. Numeraos y acordaos del vuestro.`};
-  pinta(`${top_('Telepatía')}<h1>Telepatía</h1><p>Juegan todas las parejas a la vez. Se lee una pista y, a la de tres, cada pareja dice su respuesta en voz alta. Si coincide, un punto. Son 8 pistas.</p><div class="card" id="li"></div>
-  ${con?'<button id="rb">Cambiar las parejas</button>':'<div class="row"><button id="me">Una menos</button><button id="mm">Una más</button></div>'}<div class="mid"></div><button class="p" id="s">Empezar</button>`,
-  {...X,'#rb':mezcla,'#me':()=>{n=Math.max(2,n-1);mezcla()},'#mm':()=>{n=Math.min(10,n+1);mezcla()},'#s':()=>{const pts=T.map(()=>0);let r=0;
-    const sig=()=>{if(r>=8){apunta('parejas',T.map((e,i)=>({n:e.n,j:e.j,p:pts[i]})));return final('parejas',T,pts,parejas)}r++;
+  pinta(`${top_('Telepatía')}<h1>Telepatía</h1><p>Juegan todas las parejas a la vez. Se lee una pista y, a la de tres, cada pareja dice su respuesta en voz alta. Si coincide, un punto. Son 8 pistas.</p>${viejo?'<button class="p" id="se">Seguir la partida a medias</button>':''}<div class="card" id="li"></div>
+  ${con?'<button id="rb">Cambiar las parejas</button>':'<div class="row"><button id="me">Una menos</button><button id="mm">Una más</button></div>'}<div class="mid"></div><button class="${viejo?'':'p'}" id="s">${viejo?'Empezar otra':'Empezar'}</button>`,
+  {...X,'#se':()=>va(viejo.T,viejo.pts,viejo.r),'#rb':mezcla,'#me':()=>{n=Math.max(2,n-1);mezcla()},'#mm':()=>{n=Math.min(10,n+1);mezcla()},'#s':()=>{va(T,T.map(()=>0),0)}});mezcla();
+  function va(T,pts,r){
+    const sig=()=>{if(r>=8){mem.set('p-parejas',null);apunta('parejas',T.map((e,i)=>({n:e.n,j:e.j,p:pts[i]})));return final('parejas',T,pts,parejas)}mem.set('p-parejas',{T,pts,r});r++;
       pinta(`${top_('',`Pista ${r} de 8`)}<div class="mid"><div class="big">${saca('telepatia',TELEPATIA)}</div><p>Pensadlo sin hablar. Una, dos y tres: ¡todos a la vez!</p></div><b>Marcad las parejas que han coincidido</b><div class="ops" style="grid-template-columns:1fr 1fr">${T.map((e,i)=>`<button data-t aria-pressed="false">${e.j.length?e.j.map(esc).join(' y '):e.n} <span>(${pts[i]})</span></button>`).join('')}</div><button class="p" id="s">Siguiente</button>`,
-      {...X,'[data-t]':(b,i)=>{const on=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',on);b.className=on?'ok':'';pts[i]+=on?1:-1;b.querySelector('span').textContent=`(${pts[i]})`},'#s':sig})};sig()}});mezcla()}
+      {...X,'[data-t]':(b,i)=>{const on=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',on);b.className=on?'ok':'';pts[i]+=on?1:-1;b.querySelector('span').textContent=`(${pts[i]})`},'#s':sig})};sig()}}
 
 function pie(){
   const sig=()=>{const q=saca('vf',VF);pinta(`${top_('Último en pie')}<p>A la de tres: <b>mano arriba</b> si es verdad, <b>mano en la cabeza</b> si es falso.</p><div class="mid"><div class="big">${q[0]}</div><div id="r"></div></div>${ANOTA()}<button class="p" id="s">Ver la respuesta</button>`,
-    {...X,'#an':()=>anota('pie',pie),'#s':()=>{$('#r').innerHTML=`<div class="card"><h2>${q[1]?'Verdadero':'Falso'}</h2><p>${q[2]}</p></div>`;$('#s').textContent='Siguiente frase';$('#s').onclick=sig}})};
+    {...X,'#an':()=>anota('pie',pie),'#s':()=>{$('#r').innerHTML=`<div class="card"><h2>${q[1]?'Verdadero':'Falso'}</h2><p>${q[2]}</p></div>`;calma();$('#s').textContent='Siguiente frase';$('#s').onclick=sig}})};
   pinta(`${top_('Último en pie')}<div class="mid"><h1>Último en pie</h1><ul><li>Una persona lee la frase y cuenta hasta tres.</li><li>Los demás responden a la vez con la mano.</li><li>Quien falla queda fuera. Si fallan todos, siguen todos.</li><li>Gana la última persona que quede.</li></ul></div><button class="p" id="s">Empezar</button>`,{...X,'#s':sig})}
 
 function bomba(){
   const juega=()=>{const c=saca('bomba',BOMBA),f=Date.now()+(20+Math.random()*35)*1000;let prox=0;
     pinta(`${top_('La bomba')}<div class="mid cen"><div style="width:110px;margin:auto">${ICONOS.bomba}</div><div class="big">${c}</div><p>Di una y pasa el móvil. No vale repetir.</p></div>`,X);
     cada(100,()=>{const r=f-Date.now();if(r<=0){limpia();[180,120,80].forEach((x,i)=>setTimeout(()=>pita(x,.4,.3),i*150));navigator.vibrate?.([300,100,500]);
-      pinta(`${top_('La bomba')}<div class="mid cen"><div style="width:120px;margin:auto">${ICONOS.bomba}</div><h1>¡Bum!</h1><p>Quien tiene el móvil pierde una vida. Con tres, fuera.</p></div>${ANOTA()}<button id="s">Otra bomba</button>`,{...X,'#an':()=>anota('bomba',bomba),'#s':juega},1);return}
+      pinta(`${top_('La bomba')}<div class="mid cen"><div style="width:120px;margin:auto">${ICONOS.bomba}</div><h1>¡Bum!</h1><p>Quien tiene el móvil pierde una vida. Llevad la cuenta con los dedos: con tres, fuera.</p></div>${ANOTA()}<button id="s">Otra bomba</button>`,{...X,'#an':()=>anota('bomba',bomba),'#s':juega},1);return}
       if(Date.now()>prox){pita(500,.03,.08);prox=Date.now()+(r<8000?300:r<18000?600:1000)}})};
   pinta(`${top_('La bomba')}<div class="mid"><h1>La bomba</h1><ul><li>Poneos en círculo, o en el orden de la cola.</li><li>Sale un tema: di algo que encaje y pasa el móvil.</li><li>La bomba explota sin avisar. Quien la tenga pierde una vida.</li></ul><p>Subid el volumen para oír el tictac.</p></div><button class="p" id="s">Encender la mecha</button>`,{...X,'#s':juega})}
 
@@ -201,11 +207,11 @@ function impostor(cod){
   const dado=lee(cod);if(dado)return numero(dado);
   const S={im:2};let n=14;
   pinta(`${top_('El impostor')}<h1>El impostor</h1><p>Todos reciben la misma palabra, menos los impostores, que solo ven una pista. Por turnos, cada uno dice una palabra relacionada. Después, votad quién miente.</p>
-  <b>Jugadores</b><div class="row" style="align-items:center"><button id="me" aria-label="Quitar un jugador">−</button><div class="big cen" id="n">14</div><button id="ma" aria-label="Añadir un jugador">+</button></div>
+  ${mem.get('p-pasa')?'<button id="se">Seguir la partida con un solo móvil</button>':''}<b>Jugadores</b><div class="row" style="align-items:center"><button id="me" aria-label="Quitar un jugador">−</button><div class="big cen" id="n">14</div><button id="ma" aria-label="Añadir un jugador">+</button></div>
   <b>Impostores</b>${seg('im',[1,2,3],2)}
   <button class="p" id="a">Cada uno con su móvil</button><button id="b">Pasando un solo móvil</button>
   <b style="margin-top:10px">¿Ya tenéis código?</b><input id="k" maxlength="6" placeholder="ABC142" aria-label="Código de la partida" autocomplete="off" autocapitalize="characters"><p id="e" role="status"></p><button id="u">Entrar</button>`,
-  {...X,'#me':()=>$('#n').textContent=n=Math.max(3,n-1),'#ma':()=>$('#n').textContent=n=Math.min(20,n+1),
+  {...X,'#se':()=>{const v=mem.get('p-pasa');pasa(v.p,v.j,v.r)},'#me':()=>$('#n').textContent=n=Math.max(3,n-1),'#ma':()=>$('#n').textContent=n=Math.min(20,n+1),
    '#a':()=>{const p=nuevo();if(p)location.hash='impostor/'+p.c},'#b':()=>{const p=nuevo();if(p)pasa(p,1,1)},
    '#u':()=>{const p=lee($('#k').value);p?location.hash='impostor/'+p.c:$('#e').textContent='Ese código no es válido. Son tres letras y tres números.'}});segs(S);
   function nuevo(){const L='ABCDEFGHJKLMNPRSTUVXYZ';return lee([1,2,3].map(()=>L[Math.floor(Math.random()*L.length)]).join('')+String(n).padStart(2,'0')+Math.min(S.im,Math.ceil(n/2)-1))}}
@@ -219,9 +225,9 @@ function ronda(p,j,r){mem.set('r-'+p.c,r);let v=0;const d=reparto(p,r);
   pinta(`${top_('',`${p.c}, jugador ${j}`)}<h2>Ronda ${r}</h2><p>Comprobad que todos estáis en la misma ronda.</p><div class="mid"><div class="card cen" id="c">${tapa}</div><button class="p" id="v">Ver mi papel</button><p>Empieza a hablar el jugador <b>${d.empieza}</b>.</p></div>
   <button id="f">Ya hemos votado: ver quién era</button><div class="row"><button id="a" ${r<2?'disabled style="opacity:.5"':''}>← Ronda</button><button id="s">Ronda →</button></div>`,
   {...X,'#v':()=>{v=!v;$('#c').innerHTML=v?papel(p,r,j):tapa;$('#v').textContent=v?'Ocultar':'Ver mi papel'},'#f':()=>{if(confirm('¿Habéis votado ya? Se verán la palabra y los impostores.')){$('#c').innerHTML=fin_(p,r);$('#v').hidden=true}},'#a':()=>ronda(p,j,r-1),'#s':()=>ronda(p,j,r+1)})}
-function pasa(p,j,r){
+function pasa(p,j,r){mem.set('p-pasa',{p,j,r});
   if(j>p.n){const d=reparto(p,r);return pinta(`${top_('El impostor')}<div class="mid"><h1>¡A hablar!</h1><p>Empieza el jugador <b>${d.empieza}</b>. Una palabra cada uno. Después, votad.</p><div class="card cen" id="c" hidden></div></div><button class="p" id="f">Ver quién era</button>${ANOTA()}<button id="s">Otra ronda</button>`,{...X,'#an':()=>anota('impostor',()=>pasa(p,1,r+1)),'#f':()=>{$('#c').hidden=false;$('#c').innerHTML=fin_(p,r);$('#f').hidden=true},'#s':()=>pasa(p,1,r+1)})}
-  let v=0;pinta(`${top_('',`${j} de ${p.n}`)}<div class="mid"><h1>Jugador ${j}</h1><div class="card cen" id="c">${tapa}</div></div><button class="p" id="v">Ver mi papel</button>`,{...X,'#v':()=>{if(v)return pasa(p,j+1,r);v=1;$('#c').innerHTML=papel(p,r,j);$('#v').textContent=j<p.n?'Ocultar y pasar el móvil':'Ocultar y empezar'}})}
+  let v=0;pinta(`${top_('',`${j} de ${p.n}`)}<div class="mid"><h1>Jugador ${j}</h1><div class="card cen" id="c">${tapa}</div></div><button class="p" id="v">Ver mi papel</button>`,{...X,'#v':()=>{if(v)return pasa(p,j+1,r);v=1;calma(900);$('#c').innerHTML=papel(p,r,j);$('#v').textContent=j<p.n?'Ocultar y pasar el móvil':'Ocultar y empezar'}})}
 
 function ruta(){limpia();const[k,a]=location.hash.slice(1).split('/'),j=JUEGOS[k];
   if(!j&&location.hash)history.replaceState(null,'',location.pathname);

@@ -94,3 +94,5 @@ li::marker{font-family:var(--cartel)}
  @keyframes bum{from{transform:scale(1.5) rotate(-5deg)}}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active{transform:none}}
+
+.pts span{font-size:20px}
