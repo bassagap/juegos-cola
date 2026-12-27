@@ -1,4 +1,4 @@
-"""API de los grupos: jugadores y partidas en DynamoDB. Lambda con Function URL en eu-central-1."""
+"""API de los grupos: jugadores, equipos y partidas."""
 import base64
 import json
 import os
@@ -11,7 +11,7 @@ from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
 
 t = boto3.resource("dynamodb").Table(os.environ["TABLA"])
-JUEGOS = {"mix", "trivial", "dibuja", "parejas", "tabu", "pie", "bomba", "impostor"}
+JUEGOS = {"mix", "duelo", "trivial", "dibuja", "parejas", "tabu", "pie", "bomba", "impostor"}
 
 
 def out(c, b):
@@ -53,6 +53,7 @@ def handler(e, _):
         if not existe:
             return out(404, {"error": "no existe"})
         return out(200, {"jugadores": [i["n"] for i in its if i["s"][0] == "J"],
+                         "eq": {i["n"]: i.get("e", 0) for i in its if i["s"][0] == "J"},
                          "partidas": [{"id": i["s"][2:], "t": i["t"], **json.loads(i["d"])} for i in its if i["s"][0] == "P"]})
     if met != "POST":
         return out(405, {"error": "metodo"})
@@ -77,7 +78,7 @@ def handler(e, _):
             n = nombre(b["nombre"])
             if sum(i["s"][0] == "J" for i in its) >= 40:
                 raise ValueError("demasiados")
-            it = {"s": "J#" + n.lower(), "n": n}
+            it = {"s": "J#" + n.lower(), "n": n, "e": ent(b.get("e", 0))}
         elif ti == "partida":
             if b["juego"] not in JUEGOS or not re.fullmatch(r"[a-z0-9]{8,20}", b["id"]):
                 raise ValueError("partida")
@@ -92,8 +93,8 @@ def handler(e, _):
     except (ValueError, KeyError, TypeError, IndexError, AttributeError):
         return out(400, {"error": "datos"})
     try:
-        # Se borra solo a los 90 días. La condición evita guardar dos veces un reenvío
-        t.put_item(Item={"g": g, "fin": int(time.time()) + 90 * 86400, **it}, ConditionExpression="attribute_not_exists(s)")
+        t.put_item(Item={"g": g, "fin": int(time.time()) + 90 * 86400, **it},
+                   **({} if ti == "jugador" else {"ConditionExpression": "attribute_not_exists(s)"}))
     except ClientError as x:
         if x.response["Error"]["Code"] != "ConditionalCheckFailedException":
             raise

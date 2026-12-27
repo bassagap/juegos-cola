@@ -24,6 +24,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const top_=(t,d='')=>`<div class="top"><button id="x">← Juegos</button><span>${d||t}</span></div>`;
 const X={'#x':()=>location.hash=''};
 const JUEGOS={
+ duelo:['Duelo en directo','Todos a la vez, cada uno con su móvil',duelo],
  mix:['La gran mezcla','Dibujo, mímica, trivial y canciones, por equipos',()=>prepara('mix')],
  trivial:['Trivial','Por equipos, contra el reloj',()=>prepara('trivial')],
  dibuja:['Dibújalo','Dibuja con el dedo y que lo adivinen',()=>prepara('dibuja')],
@@ -40,8 +41,8 @@ const JUEGOS={
 const boton=(k,cl='')=>`<button data-k="${k}" class="${cl}" style="--c:var(--c-${k})"><i aria-hidden="true">${ICONOS[k]}</i><span><b>${JUEGOS[k][0]}</b><span>${JUEGOS[k][1]}</span></span></button>`;
 function inicio(){
   pinta(`<div class="cabecera"><h1>Que la cola se pase volando</h1>${PORTADA}</div>
-  <div class="g">${boton('mix','grande')}</div><button class="p" id="gr">${G?`Grupo ${G.c}: ver marcador`:'Crear grupo y guardar resultados'}</button>
-  <div class="g">${Object.keys(JUEGOS).filter(k=>k!='mix'&&k!='grupo').map(k=>boton(k)).join('')}</div>
+  <div class="g">${boton('duelo','grande')}${boton('mix','grande')}</div><button class="p" id="gr">${G?`Grupo ${G.c}: ver marcador`:'Crear grupo y guardar resultados'}</button>
+  <div class="g">${Object.keys(JUEGOS).filter(k=>!['mix','grupo','duelo'].includes(k)).map(k=>boton(k)).join('')}</div>
   <h2 style="margin-top:14px">Pásala al grupo</h2><div class="qr"><img src="qr.svg" alt="Código QR para abrir esta web"></div>
   <button id="sh">Compartir el enlace</button><p>Después de abrirla una vez, los juegos funcionan también sin cobertura.</p>`,
   {'[data-k]':e=>location.hash=e.dataset.k,'#gr':()=>location.hash='grupo','#sh':e=>comparte(enlace(),G?`Juegos para la cola, grupo ${G.c}`:'Juegos para la cola',e)})}
@@ -54,43 +55,49 @@ const guardaG=()=>mem.set('grupo',G);
 async function api(c,b){
   const r=await fetch(API+c,{...(b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}),signal:AbortSignal.timeout?.(9000)});
   const j=await r.json();if(!r.ok){const e=Error(j.error);e.st=r.status;throw e}return j}
-async function trae(){if(!G)return;const c=G.c,d=await api(c);if(G?.c!=c)return;G={c,j:d.jugadores,h:d.partidas};guardaG()}
+async function trae(){if(!G)return;const c=G.c,d=await api(c);if(G?.c!=c)return;G={c,j:d.jugadores,h:d.partidas,e:d.eq||{}};guardaG()}
 async function envia(){if(enviando)return;enviando=1;try{while(pend.length){const[c,b]=pend[0];try{await api(c,b)}catch(e){if(!e.st||e.st>=429)break}pend.shift();mem.set('pend',pend)}}finally{enviando=0}}
 addEventListener('online',()=>envia().then(trae).then(()=>{if(location.hash.startsWith('#grupo')&&$('#nom')&&!$('#nom').value)marcador()}).catch(()=>{}));
 const llano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function apunta(juego,equipos,cat={}){if(!G)return;
-  const b={tipo:'partida',id:Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0'),juego,equipos,cat};
+function apunta(juego,equipos,cat={},id){if(!G)return;
+  const b={tipo:'partida',id:id||Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0'),juego,equipos,cat};
   pend.push([G.c,b]);mem.set('pend',pend);G.h.push({id:b.id,t:Date.now()/1000,juego,equipos,cat});guardaG();envia()}
 const GUARDADO=()=>G?`<p>Resultado guardado en el grupo ${G.c}.</p>`:'<p>Para guardar resultados, cread un grupo desde la portada.</p>';
 function grupo(cod){
   cod=(cod||'').toUpperCase();
   if(/^[A-HJ-NP-Z2-9]{6}$/.test(cod)&&G?.c!=cod){
     pinta(`${top_('Grupo')}<div class="mid"><h1>Entrando…</h1><p id="e" role="status"></p></div>`,X);
-    return api(cod).then(d=>{G={c:cod,j:d.jugadores,h:d.partidas};guardaG();if(location.hash.startsWith('#grupo'))marcador()}).catch(e=>{const p=$('#e');if(p){$('h1').textContent='No se ha podido entrar';p.innerHTML=e.st==404?'Ese grupo no existe. Revisa el código.':'Parece que no hay cobertura. Vuelve a intentarlo.';p.insertAdjacentHTML('afterend','<button class="p" id="o">'+(e.st==404?'Escribir otro código':'Reintentar')+'</button>');$('#o').onclick=()=>e.st==404?location.hash='grupo':grupo(cod)}})}
+    return api(cod).then(d=>{G={c:cod,j:d.jugadores,h:d.partidas,e:d.eq||{}};guardaG();if(location.hash.startsWith('#grupo'))marcador()}).catch(e=>{const p=$('#e');if(p){$('h1').textContent='No se ha podido entrar';p.innerHTML=e.st==404?'Ese grupo no existe. Revisa el código.':'Parece que no hay cobertura. Vuelve a intentarlo.';p.insertAdjacentHTML('afterend','<button class="p" id="o">'+(e.st==404?'Escribir otro código':'Reintentar')+'</button>');$('#o').onclick=()=>e.st==404?location.hash='grupo':grupo(cod)}})}
   if(G){marcador();return Promise.resolve(envia()).then(trae).then(()=>{if(location.hash.startsWith('#grupo')&&!$('#nom')?.value)marcador()}).catch(()=>{const p=$('#e');if(p)p.textContent='Sin conexión: se ve lo último guardado en este móvil.'})}
   pinta(`${top_('Grupo')}<h1>Vuestro grupo</h1><p>Un grupo guarda los nombres, reparte los equipos al azar y lleva el marcador para todos los móviles.</p><button class="p" id="c">Crear un grupo</button>
   <b style="margin-top:14px">¿Ya tenéis código?</b><input id="k" maxlength="6" placeholder="ABC234" aria-label="Código del grupo" autocomplete="off" autocapitalize="characters"><button id="u">Entrar</button><p id="e" role="status"></p><p>Quien tenga el código ve los nombres y los resultados. Se borran solos a los 90 días.</p>`,
-  {...X,'#c':async b=>{b.disabled=true;b.textContent='Creando…';try{const L='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(6))].map(n=>L[n%32]).join('');await api(c,{tipo:'grupo'});G={c,j:[],h:[]};guardaG();marcador()}catch{b.disabled=false;b.textContent='Crear un grupo';$('#e').textContent='No se ha podido crear. Mira si tienes cobertura.'}},
+  {...X,'#c':async b=>{b.disabled=true;b.textContent='Creando…';try{const L='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(6))].map(n=>L[n%32]).join('');await api(c,{tipo:'grupo'});G={c,j:[],h:[],e:{}};guardaG();marcador()}catch{b.disabled=false;b.textContent='Crear un grupo';$('#e').textContent='No se ha podido crear. Mira si tienes cobertura.'}},
    '#u':()=>{const c=$('#k').value.trim().toUpperCase();/^[A-HJ-NP-Z2-9]{6}$/.test(c)?location.hash='grupo/'+c:$('#e').textContent=c.length==6?'Los códigos no llevan 0, 1, I ni O. Revísalo.':'El código tiene seis letras o números.'}})}
 function marcador(){
-  const v={},duo={},cat={};G.j.forEach(n=>v[n]=0);
+  limpia();const v={},duo={},cat={},ve={};fijos().forEach(t=>ve[t.n]=0);G.j.forEach(n=>v[n]=0);
   for(const p of G.h){const m=Math.max(...p.equipos.map(e=>e.p));
-    for(const e of p.equipos)if(m>0&&e.p==m)e.j.forEach(n=>v[n]=(v[n]||0)+1);
+    for(const e of p.equipos){if(m>0&&e.p==m&&e.n in ve)ve[e.n]++;if(m>0&&e.p==m)e.j.forEach(n=>v[n]=(v[n]||0)+1)}
     if(p.juego=='parejas')for(const e of p.equipos)if(e.j.length>1){const k=[...e.j].sort().join(' y ');duo[k]=(duo[k]||0)+e.p}
     for(const k in p.cat||{}){cat[k]=cat[k]||[0,0];cat[k][0]+=p.cat[k][0];cat[k][1]+=p.cat[k][1]}}
   const r=Object.entries(v).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),d=Object.entries(duo).sort((a,b)=>b[1]-a[1])[0],cs=Object.entries(cat).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]);
   const fila=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0"><b>${a}</b><span>${b}</span></div>`;
   pinta(`${top_('Grupo')}<p>Código del grupo</p><h1>${G.c}</h1><button class="p" id="sh">Invitar al grupo</button>
-  <h2>Marcador</h2><div class="card">${r.length?r.map(([n,x])=>fila(esc(n),x+(x==1?' victoria':' victorias'))).join(''):'Añadid los nombres para empezar.'}</div>
+  <div id="viv"></div>${G.j.length>1?`<button id="eqs">${fijos().length?'Cambiar los equipos':'Hacer equipos'}</button>`:''}
+  ${fijos().length>1?`<h2>Por equipos</h2><div class="card">${Object.entries(ve).sort((a,b)=>b[1]-a[1]).map(([n,x])=>fila(n,x+(x==1?' victoria':' victorias'))+`<p style="font-size:16px">${fijos().find(t=>t.n==n).j.map(esc).join(', ')}</p>`).join('')}</div>`:''}
+  <h2>Por persona</h2><div class="card">${r.length?r.map(([n,x])=>fila(esc(n),x+(x==1?' victoria':' victorias'))).join(''):'Añadid los nombres para empezar.'}</div>
   <b>Añadir a una persona</b><input id="nom" maxlength="16" placeholder="Nombre" aria-label="Nombre" autocomplete="off" style="text-transform:none"><button id="mas">Añadir</button><p id="e" role="status"></p>
   ${G.h.length?`<h2>Estadísticas</h2><div class="card">${fila('Partidas jugadas',G.h.length)}${d&&d[1]?fila('Pareja más compenetrada',`${esc(d[0])} (${d[1]})`):''}${cs.map(([k,x])=>fila(esc(k),`${x[0]} de ${x[1]} aciertos`)).join('')}</div>
   <h2>Últimas partidas</h2><div class="card">${[...G.h].sort((a,b)=>b.t-a.t).slice(0,8).map(p=>{const m=Math.max(...p.equipos.map(e=>e.p));return fila(JUEGOS[p.juego]?.[0]||'',m>0?p.equipos.filter(e=>e.p==m).map(e=>esc(e.n)).join(', '):'Sin puntos')}).join('')}</div>`:''}
   ${G.j.length?'<button id="q">Quitar a alguien</button>':''}<button id="sal">Salir de este grupo</button>`,
-  {...X,'#sh':e=>comparte(enlace(),`Entra en nuestro grupo de juegos: ${G.c}`,e),
+  {...X,'#eqs':equipos,'#sh':e=>comparte(enlace(),`Entra en nuestro grupo de juegos: ${G.c}`,e),
    '#mas':async b=>{const n=$('#nom').value.replace(/[^\p{L}\p{N}_ .'-]/gu,'').trim();if(!n)return $('#e').textContent='Escribe un nombre con letras.';if(G.j.some(x=>llano(x)==llano(n)))return $('#e').textContent='Ese nombre ya está. Añade la inicial del apellido.';b.disabled=true;
      try{await api(G.c,{tipo:'jugador',nombre:n});G.j.push(n);guardaG();const y=scrollY;marcador();scrollTo(0,y);$('#nom').focus();$('#e').textContent=`${n} ya está en el grupo.`}catch{b.disabled=false;$('#e').textContent='No se ha podido guardar. Mira si tienes cobertura.'}},
    '#q':()=>pinta(`${top_('Grupo')}<h1>¿A quién quitamos?</h1><p>Sus victorias se conservan en el historial.</p><div class="ops">${G.j.map(n=>`<button data-n>${esc(n)}</button>`).join('')}</div><button class="p" id="v">Volver</button><p id="e" role="status"></p>`,{...X,'#v':marcador,'[data-n]':async(b,i)=>{b.disabled=true;try{await api(G.c,{tipo:'quitar',nombre:G.j[i]});G.j.splice(i,1);guardaG();marcador()}catch{b.disabled=false;$('#e').textContent='No se ha podido quitar. Mira si tienes cobertura.'}}}),
    '#sal':()=>{if(confirm(`¿Salir del grupo ${G.c}? Los resultados siguen ahí y puedes volver con el código.`)){G=null;guardaG();location.hash=''}}});
+  // El marcador se refresca solo y enseña el duelo que esté en marcha
+  const firma=()=>JSON.stringify([G.j,G.h.length,G.e]);let f=firma(),oc;const aqui=()=>location.hash.startsWith('#grupo')&&$('#viv');
+  const mira=async()=>{if(oc||document.hidden)return;oc=1;try{const d=await dapi();if(aqui()&&G)$('#viv').innerHTML=d.s?.t0&&d.ahora<+d.s.t0+400000&&d.p.length?`<h2>Duelo en directo</h2><div class="card">${filas(tabla(d.p),mem.get('yo'))}</div>`:'';
+    if(aqui())await trae();if(aqui()&&!$('#nom').value&&document.activeElement!=$('#nom')&&firma()!=f){const y=scrollY;marcador();scrollTo(0,y)}}catch{}finally{oc=0}};cada(5000,mira);mira();
   $('#nom').onkeydown=e=>{if(e.key=='Enter')$('#mas').click()}}
 // Apunta quién ha ganado en los juegos sin equipos
 const ANOTA=()=>G?.j.length?'<button id="an">Apuntar quién ha ganado</button>':'';
@@ -113,24 +120,31 @@ const TXT={
  trivial:'Una persona lee la pregunta en voz alta y responde el equipo que tiene el turno.',
  dibuja:'Una persona dibuja en el móvil y su equipo adivina. Sin letras ni números.',
  tabu:'Una persona describe palabras a su equipo durante 60 segundos, sin decir las prohibidas.'};
+// Equipos fijos: los que el grupo ha elegido y guardado
+const fijos=()=>G?EQ.map((n,i)=>({n,j:G.j.filter(x=>G.e?.[x]==i+1)})).filter(t=>t.j.length):[];
+function equipos(){limpia();let a=1;G.e=G.e||{};
+  const ve=()=>{const y=scrollY;pinta(`${top_('Equipos')}<h1>Vuestros equipos</h1><p>Elige un equipo y toca a quienes van en él. Se guarda para todos los móviles.</p><div class="ops seg" style="grid-template-columns:1fr 1fr">${EQ.map((n,i)=>`<button data-e aria-pressed="${i+1==a}">${n} (${G.j.filter(x=>G.e[x]==i+1).length})</button>`).join('')}</div><h2>¿Quién va con ${EQ[a-1]}?</h2>
+   <div class="ops" style="grid-template-columns:1fr 1fr">${G.j.map(n=>`<button data-n class="${G.e[n]==a?'ok':''}">${esc(n)}${G.e[n]&&G.e[n]!=a?`<br><span style="font-size:16px;font-weight:600">${EQ[G.e[n]-1]}</span>`:''}</button>`).join('')}</div><p id="e" role="status"></p><button class="p" id="s">Listo</button>`,
+   {...X,'#s':marcador,'[data-e]':(b,i)=>{a=i+1;ve()},'[data-n]':async(b,i)=>{const n=G.j[i],antes=G.e[n]||0,va=antes==a?0:a;G.e[n]=va;guardaG();ve();try{await api(G.c,{tipo:'jugador',nombre:n,e:va})}catch{G.e[n]=antes;guardaG();if($('[data-e]')){ve();$('#e').textContent='No se ha podido guardar. Mira si tienes cobertura.'}}}});quieto=0;scrollTo(0,y)};
+  ve()}
 function reparte(n,pref){const T=[...Array(n)].map((_,i)=>({n:pref?pref+' '+(i+1):EQ[i],j:[]}));if(G)baraja(G.j).forEach((x,i)=>T[i%n].j.push(x));return T}
 const listas=T=>T.map(t=>`<div><b>${t.n}</b>: ${t.j.map(esc).join(', ')}</div>`).join('');
 function prepara(k){
-  const S={eq:2,np:k=='tabu'?3:6,cat:'Todo'},cats=['Todo',...new Set(TRIVIAL.map(q=>q[0]))],hay=()=>G&&G.j.length>=S.eq*2;let T;
-  const viejo=mem.get('p-'+k);
-  const mezcla=()=>{T=hay()?reparte(S.eq):EQ.slice(0,S.eq).map(n=>({n,j:[]}));$('#li').innerHTML=hay()?listas(T):(G?`Para ${S.eq} equipos al azar hacen falta ${S.eq*2} nombres y tenéis ${G.j.length}. Añadidlos en el grupo o repartíos: `:'Si creáis un grupo con los nombres, los equipos salen al azar. Si no, repartíos: ')+`decidid quiénes sois ${T.map(e=>e.n).join(', ').replace(/, ([^,]*)$/,' y $1')}.`;$('#rb').hidden=!hay()};
+  const S={eq:2,np:k=='tabu'?3:6,cat:'Todo'},cats=['Todo',...new Set(TRIVIAL.map(q=>q[0]))],hay=()=>G&&G.j.length>=S.eq*2;let T,azar=fijos().length<2;
+  const viejo=mem.get('p-'+k);if(!azar)S.eq=fijos().length;
+  const mezcla=()=>{if(!azar){T=fijos();$('#li').innerHTML=listas(T);$('#rb').hidden=false;$('#rb').textContent='Repartir al azar';return}T=hay()?reparte(S.eq):EQ.slice(0,S.eq).map(n=>({n,j:[]}));$('#li').innerHTML=hay()?listas(T):(G?`Para ${S.eq} equipos al azar hacen falta ${S.eq*2} nombres y tenéis ${G.j.length}. Añadidlos en el grupo o repartíos: `:'Si creáis un grupo con los nombres, los equipos salen al azar. Si no, repartíos: ')+`decidid quiénes sois ${T.map(e=>e.n).join(', ').replace(/, ([^,]*)$/,' y $1')}.`;$('#rb').hidden=!hay();$('#rb').textContent='Volver a repartir'};
   pinta(`${top_(JUEGOS[k][0])}<h1>${JUEGOS[k][0]}</h1><p>${TXT[k]}</p>${viejo?'<button class="p" id="se">Seguir la partida a medias</button>':''}
-  <b>Equipos</b>${seg('eq',[2,3,4],2)}<div class="card" id="li"></div><button id="rb">Volver a repartir</button>
+  <b>Equipos</b>${seg('eq',[2,3,4],S.eq)}<div class="card" id="li"></div><button id="rb">Volver a repartir</button>
   <b>Rondas</b>${seg('np',k=='tabu'?[2,3,4]:[3,6,9],S.np)}
   ${k=='trivial'?`<b>Tema</b><div class="seg" id="cat" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${cats.map(c=>`<button data-v="${c}" aria-pressed="${c=='Todo'}">${c}</button>`).join('')}</div>`:''}
   <div class="mid"></div><button class="${viejo?'':'p'}" id="s">${viejo?'Empezar otra':'Empezar'}</button>`,
-  {...X,'#rb':mezcla,'#se':()=>juega(viejo),'#s':()=>(!viejo||confirm('Se perderá la partida a medias. ¿Empezar otra?'))&&juega({k,T,np:S.np,cat:S.cat,n:0,pts:T.map(()=>0),st:{},ord:k=='mix'?baraja(Object.keys(TIPOS)):[k]})});segs(S,mezcla);mezcla()}
+  {...X,'#rb':()=>{azar=true;mezcla()},'#se':()=>juega(viejo),'#s':()=>(!viejo||confirm('Se perderá la partida a medias. ¿Empezar otra?'))&&juega({k,T,np:S.np,cat:S.cat,n:0,pts:T.map(()=>0),st:{},ord:k=='mix'?baraja(Object.keys(TIPOS)):[k]})});let ult=S.eq;segs(S,()=>{if(S.eq!=ult){ult=S.eq;azar=true;mezcla()}});mezcla()}
 function juega(P){
   const{k,T,ord}=P,tot=T.length*P.np;
   const marc=t=>`<div class="pts">${T.map((e,i)=>`<span class="${i==t?'on':''}">${e.n} ${P.pts[i]}</span>`).join('')}</div>`;
   const turno=()=>{limpia();if(P.n>=tot)return fin();mem.set('p-'+k,P);
     const t=P.n%T.length,r=Math.floor(P.n/T.length),tipo=ord[r%ord.length];
-    if(tipo=='trivial')return pregunta(t);if(tipo=='vf')return verdad(t);if(k=='tabu')return rafaga(t,r);return prueba(t,r,tipo)};
+    if(tipo=='trivial')return pregunta(t);if(tipo=='vf')return verdad(t);if(tipo=='tabu')return rafaga(t,r);return prueba(t,r,tipo)};
   const salva=()=>mem.set('p-'+k,{...P,n:P.n+1});
   const sigue=()=>{P.n++;turno()};
   const cab=t=>`${top_('',`Turno ${P.n+1} de ${tot}`)}${marc(t)}`;
@@ -198,6 +212,80 @@ function bomba(){
       pinta(`${top_('La bomba')}<div class="mid cen"><div style="width:120px;margin:auto">${ICONOS.bomba}</div><h1>¡Bum!</h1><p>Quien tiene el móvil pierde una vida. Llevad la cuenta con los dedos: con tres, fuera.</p></div>${ANOTA()}<button id="s">Otra bomba</button>`,{...X,'#an':()=>anota('bomba',bomba),'#s':juega},1);return}
       if(Date.now()>prox){pita(500,.03,.08);prox=Date.now()+(r<8000?300:r<18000?600:1000)}})};
   pinta(`${top_('La bomba')}<div class="mid"><h1>La bomba</h1><ul><li>Poneos en círculo, o en el orden de la cola.</li><li>Sale un tema: di algo que encaje y pasa el móvil.</li><li>La bomba explota sin avisar. Quien la tenga pierde una vida.</li></ul><p>Subid el volumen para oír el tictac.</p></div><button class="p" id="s">Encender la mecha</button>`,{...X,'#s':juega})}
+
+// ---- Duelo en directo: cada móvil calcula por qué pregunta va con la hora del servidor, sin que nadie dirija
+const APID='https://62ywxbv5mqekuoay4sc5fpsqvm0lzyev.lambda-url.eu-central-1.on.aws/d/',SEG=20,PASO=26;let off=0,rtt=1e9,duN=0;
+async function dapi(b){
+  for(let i=0;;i++){try{const a=Date.now(),r=await fetch(APID+G.c,{...(b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}),signal:AbortSignal.timeout?.(6000)});
+      if(!r.ok){const e=Error();e.st=r.status;throw e}
+      const j=await r.json(),z=Date.now();if(z-a<=rtt+50){rtt=z-a;off=j.ahora-(a+z)/2}return j}
+    catch(e){if(i>4||(e.st&&e.st<429))throw e;await new Promise(o=>setTimeout(o,300+Math.random()*600*(i+1)))}}}
+const LIBRE='Por libre',EQD=[LIBRE,...EQ];
+function tabla(P){const T=EQ.map((n,i)=>{const j=P.filter(x=>x.eq==i+1);return j.length&&{n,j:j.map(x=>x.n),p:Math.round(j.reduce((a,x)=>a+x.p,0)/j.length)}}).filter(Boolean);
+  return[...T,...P.filter(x=>!x.eq).map(x=>({n:x.n,j:[x.n],p:x.p}))].sort((a,b)=>b.p-a.p)}
+const filas=(l,yo)=>l.map((e,i)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;${e.j.includes(yo)?'font-weight:900;text-decoration:underline':''}"><span>${i+1}. ${esc(e.n)}</span><span>${e.p}</span></div>`).join('');
+function duelo(){
+  const my=++duN,vivo=()=>my==duN&&location.hash=='#duelo';
+  const reglas='<p>Todos a la vez. En el trivial, cada uno con su móvil: diez preguntas, y cuanto antes aciertes, más puntos. En el tabú, un móvil por equipo.</p>';
+  if(!G||G.j.length<2)return pinta(`${top_('Duelo en directo')}<div class="mid"><h1>Duelo en directo</h1>${reglas}<p>${G?'Añadid antes los nombres al grupo.':'Para jugar a la vez necesitáis un grupo. Una persona lo crea y los demás entran con su enlace.'}</p></div><button class="p" id="s">${G?'Añadir nombres':'Crear o entrar en un grupo'}</button>`,{...X,'#s':()=>location.hash='grupo'});
+  let yo=mem.get('yo'),eq=G.e?.[yo]||mem.get('eq')||0,viejo;
+  const mal=e=>{if(vivo()){const p=$('#e');if(p)p.textContent='No hay conexión ahora mismo. Vuelve a intentarlo.'}};
+  const elige=()=>{limpia();if(!G.j.includes(yo))yo=null;
+    pinta(`${top_('Duelo en directo')}<h1>Duelo en directo</h1>${reglas}<b>¿Quién eres?</b><div class="ops" style="grid-template-columns:1fr 1fr">${G.j.map(n=>`<button data-n class="${n==yo?'ok':''}">${esc(n)}</button>`).join('')}</div>
+    <b>¿Con quién vas?</b><div class="ops" style="grid-template-columns:1fr 1fr">${EQD.map((n,i)=>`<button data-q class="${i==eq?'ok':''}">${n}</button>`).join('')}</div><p>Los equipos puntúan con la media de sus móviles, así que da igual que no sean iguales. También podéis usar un solo móvil por equipo.</p><p id="e" role="status"></p><button class="p" id="s">Entrar en la sala</button>`,
+    {...X,'[data-n]':(b,i)=>{yo=G.j[i];$$('[data-n]').forEach(o=>o.className=o==b?'ok':'');if(G.e?.[yo]){eq=G.e[yo];$$('[data-q]').forEach((o,x)=>o.className=x==eq?'ok':'')}},'[data-q]':(b,i)=>{eq=i;$$('[data-q]').forEach(o=>o.className=o==b?'ok':'')},
+     '#s':async b=>{if(!yo)return $('#e').textContent='Toca primero tu nombre.';mem.set('yo',yo);mem.set('eq',eq);b.disabled=true;b.textContent='Entrando…';try{const d=await dapi({tipo:'entra',n:yo,eq,viejo});if(vivo())sala(d)}catch(e){b.disabled=false;b.textContent='Entrar en la sala';mal(e)}}})};
+  function sala(d){
+    if(d.s?.t0)return corre(d.s);limpia();const id=d.s.id;
+    const lista=P=>EQD.map((n,i)=>{const j=P.filter(x=>x.eq==i);return j.length?`<div><b>${n}</b>: ${j.map(x=>esc(x.n)).join(', ')}</div>`:''}).join('');
+    pinta(`${top_('Duelo en directo')}<h1>Sala de espera</h1><p>Abrid todos «Duelo en directo» y entrad. Cuando estéis, una sola persona empieza para todos.</p><h2 id="n"></h2><div class="card" id="li"></div><button id="ca">Cambiar nombre o equipo</button><div class="mid"></div><p id="e" role="status"></p><button class="p" id="s">Empezar trivial</button><button class="p" id="tb">Empezar tabú por equipos</button>`,
+    {...X,'#ca':elige,'#s':()=>{const usa=[...Array(7)].map(()=>{const q=saca('trivial',TRIVIAL),o=baraja(q.slice(2));return[q[0],q[1],...o,o.indexOf(q[2])]});
+        for(let i=0;i<3;i++){const q=saca('vf',VF);usa.push(['Verdadero o falso',q[0],'Verdadero','Falso','-','-',q[1]?0:1])}ya(baraja(usa))},
+     '#tb':()=>ya([...Array(10)].map(()=>['Tabú','-','-','-','-','-',0]))});
+    async function ya(q){const bs=['#s','#tb'].map($);bs.forEach(b=>b.disabled=true);try{const d=await dapi({tipo:'empieza',id,q});if(vivo()&&d.s?.t0)corre(d.s)}catch(e){bs.forEach(b=>b.disabled=false);mal(e)}}
+    const ve=P=>{$('#li').innerHTML=lista(P);$('#n').textContent=P.length==1?'1 móvil en la sala':`${P.length} móviles en la sala`};ve(d.p);
+    let ocupado;cada(2500,async()=>{if(ocupado)return;ocupado=1;try{const d=await dapi();if(!vivo()||!$('#li')||!$('#n'))return;if(d.s?.id==id&&d.s.t0)corre(d.s);else if(d.s?.id==id){ve(d.p);$('#e').textContent=''}else elige()}catch(e){mal(e)}finally{ocupado=0}})}
+  function corre(s){
+    if(s.q[0][0]=='Tabú')return correTabu(s);limpia();let M=mem.get('du');if(M?.id!=s.id||M.yo!=yo)M={id:s.id,yo,p:0,ok:0,i:-1};let visto='';const n=s.q.length;
+    const punto=()=>dapi({tipo:'punto',id:s.id,n:yo,eq,p:M.p,ok:M.ok,i:M.i+1}).catch(()=>{});
+    const rank=(ms,cb)=>setTimeout(async()=>{try{const d=await dapi();if(vivo()&&d.s?.id==s.id)cb(d.p)}catch{if($('#rk'))$('#rk').textContent='Sin conexión. Tus puntos se envían con la próxima respuesta.'}},ms+Math.random()*700);
+    const paso=()=>{const el=(Date.now()+off-s.t0)/1000,i=Math.floor(el/PASO),r=el-i*PASO,f=el<0?'c':i>=n?'f':r<SEG?'q':'r',k=f+(f=='c'||f=='f'?'':i);
+      if(f=='c'&&$('#cu'))$('#cu').textContent=Math.ceil(-el);
+      if(f=='q'&&$('.bar div'))$('.bar div').style.transform=`scaleX(${Math.max(0,1-r/SEG)})`;
+      if(k==visto)return;visto=k;
+      if(f=='c')return pinta(`${top_('Duelo en directo')}<div class="mid cen"><h1>¡Preparados!</h1><div class="big" id="cu" style="font-size:110px">${Math.ceil(-el)}</div><p>Juegas como ${esc(yo)}, ${eq?'con '+EQD[eq]:'por libre'}.</p></div>`,X);
+      if(f=='f'){limpia();if(M.i>=0)punto();return acaba()}
+      const q=s.q[i],bien=q[6],ops=q.slice(2,6).filter(o=>o!='-'),cab=`${top_('',`${i+1} de ${n} · ${M.p} puntos`)}`;
+      if(f=='q'){pinta(`${cab}<div class="bar"><div></div></div><p>${esc(q[0])}</p><div class="mid"><div class="big" style="font-size:clamp(24px,7vw,34px)">${esc(q[1])}</div></div><div class="ops">${ops.map(o=>`<button data-o>${esc(o)}</button>`).join('')}</div><p id="e" role="status">&nbsp;</p>`,
+        {...X,'[data-o]':(b,j)=>{const t=(Date.now()+off-s.t0)/1000-i*PASO;if(M.i>=i||t>SEG)return;const ok=j==bien,g=ok?500+Math.round(500*(1-t/SEG)):0;M={...M,i,sel:j,g,p:M.p+g,ok:M.ok+ok};mem.set('du',M);marca();punto()}});
+        const marca=()=>{$$('[data-o]').forEach((o,x)=>{o.disabled=true;if(x==M.sel){o.style.background='var(--ink)';o.style.color='#fff'}});$('#e').textContent='Respuesta enviada. A esperar a los demás.'};if(M.i==i)marca();return}
+      const mia=M.i==i,ac=mia&&M.sel==bien;if(mia)pita(ac?1040:200,.2);
+      pinta(`${cab}<div class="mid"><h1>${ac?`¡Bien! +${M.g}`:mia?'¡Fallo!':'¡Tiempo!'}</h1><p>La respuesta es</p><div class="big">${esc(ops[bien])}</div><div class="card" id="rk">Contando puntos…</div></div>`,X);
+      rank(1300,P=>{if(visto==k&&$('#rk'))$('#rk').innerHTML=filas(tabla(P).slice(0,5),yo)})};
+    cada(150,paso);paso()}
+  // Tabú a la vez: tres rondas de 60 segundos, cada equipo con su móvil y sus propias cartas
+  function correTabu(s){
+    limpia();let M=mem.get('du');if(M?.id!=s.id||M.yo!=yo)M={id:s.id,yo,p:0,i:-1};let visto='';const R=3,PT=85;
+    const punto=i=>dapi({tipo:'punto',id:s.id,n:yo,eq,p:M.p,ok:0,i:i+1}).catch(()=>{});
+    const otro=()=>eq?EQD[eq]:esc(yo);
+    const paso=()=>{const el=(Date.now()+off-s.t0)/1000,i=Math.floor(el/PT),r=el-i*PT,f=el<0?'c':i>=R?'f':r<60?'q':'r',k=f+i,falta=Math.ceil(f=='c'?-el:PT-r);
+      if($('#cu'))$('#cu').textContent=falta;if(f=='q'&&$('.bar div'))$('.bar div').style.transform=`scaleX(${Math.max(0,1-r/60)})`;
+      if(k==visto)return;visto=k;
+      if(f=='f'){limpia();punto(R);return acaba(1)}
+      if(f=='c'||f=='r'){if(f=='r'){pita(200,.5);punto(i);if(i==R-1){limpia();mem.set('du',M);return acaba(1)}}
+        pinta(`${top_('',`Ronda ${f=='c'?1:i+2} de ${R}`)}<div class="mid cen"><h1>${f=='c'?'¡Preparados!':'¡Tiempo!'}</h1><p>${otro()}: que ${f=='c'?'una persona':'otra persona'} coja el móvil. Describe cada palabra sin decir las prohibidas.</p><div class="big" id="cu" style="font-size:80px">${falta}</div>${f=='r'?'<div class="card" id="rk">Contando puntos…</div>':''}</div>`,X);
+        if(f=='r')setTimeout(async()=>{try{const d=await dapi();if(vivo()&&visto==k&&$('#rk'))$('#rk').innerHTML=filas(tabla(d.p),yo)}catch{}},2000);return}
+      const carta=()=>{const c=saca('tabu',TABU);$('#c').innerHTML=`<div class="big">${c[0]}</div><div class="card"><b>Prohibido decir</b><h2 style="line-height:1.4;font-size:24px">${c.slice(1).join('<br>')}</h2></div>`;$('#n').textContent=`Ronda ${i+1} de ${R} · ${M.p} ${M.p==1?'acierto':'aciertos'}`};
+      pinta(`${top_('','<span id="n"></span>')}<div class="bar"><div></div></div><div class="mid cen" id="c"></div><div class="row"><button id="no">Pasar</button><button class="p" id="si">¡Acierto!</button></div>`,{...X,'#si':()=>{M.p++;mem.set('du',M);pita(1040,.1);punto(i);carta()},'#no':carta});carta()};
+    mem.set('du',M);cada(150,paso);paso()}
+  function acaba(tb){const id=mem.get('du')?.id;
+    pinta(`${top_('Duelo en directo')}<div class="mid"><h1 id="g">Contando puntos…</h1><h2>Clasificación</h2><div class="card" id="rk"></div><div id="ind"></div></div><button id="mk">Ver el marcador del grupo</button><button class="p" id="s">Otro duelo</button>`,{...X,'#mk':()=>location.hash='grupo','#s':()=>{viejo=id;elige()}});
+    const mira=(ult)=>setTimeout(async()=>{try{const d=await dapi();if(!vivo()||!$('#rk')||!$('#g')||d.s?.id!=id)return;const T=tabla(d.p),m=T[0]?.p||0,g=T.filter(e=>e.p==m);
+        $('#g').textContent=m?(g.length>1?'¡Empate!':`¡Gana ${g[0].n}!`):'Nadie ha puntuado';$('#rk').innerHTML=filas(T,yo);
+        if(d.p.some(x=>x.eq))$('#ind').innerHTML=`<h2>Por persona</h2><div class="card">${filas(d.p.map(x=>({n:x.n,j:[x.n],p:x.p})).sort((a,b)=>b.p-a.p),yo)}</div>`;
+        if(ult)apunta('duelo',T.slice(0,20).map(e=>({n:e.n,j:e.j,p:Math.min(999,tb?e.p:Math.round(e.p/20))})),{},id);else mira(1)}catch{if($('#g'))$('#g').textContent='Sin conexión'}},ult?3500:1500+Math.random()*800);mira(0)}
+  // Si hay un duelo en marcha y este móvil ya estaba dentro, vuelve a él
+  const M=mem.get('du');elige();if(M&&yo&&M.yo==yo)dapi().then(d=>{if(vivo()&&d.s?.id==M.id&&d.s.t0&&d.ahora<+d.s.t0+d.s.q.length*PASO*1000&&$('[data-q]'))corre(d.s)}).catch(()=>{})}
 
 // Impostor: el código (3 letras + jugadores + impostores) decide el reparto, así que cada móvil lo calcula solo, sin servidor
 function azar(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}

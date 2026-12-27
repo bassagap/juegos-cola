@@ -1,4 +1,5 @@
 const ICONOS={
+ duelo:'<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" focusable="false"><path d="M28 2 8 27h13l-3 19 22-27H26z"/></svg>',
  mix:'<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M7 10h34a4 4 0 0 1 4 4v5a5 5 0 0 0 0 10v5a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-5a5 5 0 0 0 0-10v-5a4 4 0 0 1 4-4zM24.0 14.0L26.7 20.8L34.0 21.3L28.4 25.9L30.2 33.0L24.0 29.1L17.8 33.0L19.6 25.9L14.0 21.3L21.3 20.8z"/></svg>',
  trivial:'<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="8" d="M14 15a10 9 0 1 1 15 8c-4 2-5 4-5 7"/><circle cx="24" cy="41" r="4.8"/></svg>',
  dibuja:'<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true" focusable="false"><path d="M31 7l10 10-4.5 4.5-10-10zM24.5 13.5l10 10L17 41 7 31zM5.5 33.5l9 9L3 45z"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M26 43h17"/></svg>',
