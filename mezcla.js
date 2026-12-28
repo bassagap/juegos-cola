@@ -1,7 +1,7 @@
 // ---- La gran mezcla en directo: un móvil por equipo, todos a la vez.
 // La fase sale del plan y de la hora del servidor; los puntos, del plan y de los documentos de todos los equipos.
 const MZ_COL=['#111111','#d9001b','#0b5bd3','#0a8a3a','#ff9500'];
-const MZ_N={q:'Pregunta a la vez',d:'Dibujo en directo',t:'Tabú',s:'Tararea y pulsa',m:'Mímica'},MZ_I={q:'trivial',d:'dibuja',t:'tabu',s:'mix',m:'probable'};
+const MZ_N={q:'Pregunta a la vez',d:'Dibujo en directo',t:'Palabra prohibida',s:'Tararea y pulsa',m:'Mímica'},MZ_I={q:'trivial',d:'dibuja',t:'tabu',s:'mix',m:'probable'};
 let mzN=0,mzOff=0,mzRtt=1e9;
 const mzTel=()=>{let t=mem.get('mz-tel');if(!t){t=Math.random().toString(36).slice(2,14);mem.set('mz-tel',t)}return t};
 const mzEq=e=>EQ[e-1],mzAhora=()=>Date.now()+mzOff;
@@ -54,7 +54,7 @@ function mezclaViva(solo){
   const mal=()=>{if(vivo()&&$('#net'))$('#net').hidden=false};
   const txt=(q,t)=>{const e=$(q);if(e&&e.textContent!=t)e.textContent=t},htm=(q,h)=>{const e=$(q);if(e&&e._h!=h){e._h=h;e.innerHTML=h}};
   const chip=e=>`<span class="mz-ch mz${e}">${mzEq(e)}</span>`;
-  const reglas=solo?'<p>Un móvil por equipo. Un equipo dibuja palabras secretas durante 60 segundos y los demás escriben qué son. Cada palabra es para quien la acierte primero.</p>':'<p>Un móvil por equipo y todos a la vez: preguntas, dibujo, tabú, mímica y canciones. Unos diez minutos.</p>';
+  const reglas=solo?'<p>Un móvil por equipo. Un equipo dibuja palabras secretas durante 60 segundos y los demás escriben qué son. Cada palabra es para quien la acierte primero.</p>':'<p>Un móvil por equipo y todos a la vez: preguntas, dibujo, palabras prohibidas, mímica y canciones. Unos diez minutos.</p>';
   limpia();
   if(!G)return P(`${top_(tit)}<div class="mid"><h1>${tit}</h1>${reglas}<p>Para jugar con varios móviles hace falta un grupo.</p><p id="e" role="status"></p></div><button id="u">Unirme a un grupo</button><button class="p" id="s">Crear un grupo</button>`,{'#s':creaGrupo,'#u':()=>location.hash='unirse'});
   if(!soy())return quienSoy(()=>mezclaViva(solo));

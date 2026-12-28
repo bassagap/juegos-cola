@@ -42,18 +42,18 @@ const REGLAS={
  mix:['Cada ronda trae una prueba distinta y la hacen todos los equipos, uno detrás de otro.','La pantalla dice siempre qué equipo juega y quién coge el móvil.','Al terminar cada turno, el móvil pasa al equipo siguiente.'],
  duelo:['Respondéis todos a la vez, cada uno en su móvil. No hay turnos.','Son 15 preguntas de 20 segundos. Acertar vale 80 puntos y la rapidez suma hasta 20 más.','Cuando habéis respondido todos, sale la siguiente.','Cada equipo puntúa con la media de los suyos.'],
  tabuvivo:['Juega un equipo cada vez, durante 60 segundos. El orden se sortea.','Una persona del equipo toca «Describo yo» y describe la palabra sin decir las prohibidas.','Los demás equipos ven la carta en su móvil y vigilan.'],
- mixvivo:['Un móvil por equipo. La pantalla dice en cada prueba quién juega.','En las preguntas respondéis todos a la vez. En el tabú y la mímica va un equipo detrás de otro.','En el dibujo, un equipo dibuja y los demás escriben qué es.','En las canciones, un equipo tararea y los demás pulsan para responder.'],
+ mixvivo:['Un móvil por equipo. La pantalla dice en cada prueba quién juega.','En las preguntas respondéis todos a la vez. En la palabra prohibida y la mímica va un equipo detrás de otro.','En el dibujo, un equipo dibuja y los demás escriben qué es.','En las canciones, un equipo tararea y los demás pulsan para responder.'],
  dibujavivo:['Un móvil por equipo. El orden de los equipos se sortea.','Un equipo dibuja palabras secretas durante 60 segundos y los demás escriben qué son.','Cada palabra es para quien la acierta primero. Quien dibuja también puntúa.']};
 const X={'#x':()=>location.hash=''};
 const JUEGOS={
- duelo:['Trivial a la vez','Un móvil por persona, unos 5 minutos',()=>duelo()],
- tabuvivo:['Tabú por turnos','Un móvil por persona, unos 8 minutos',()=>duelo('tabu')],
- mix:['La gran mezcla','Dibujo, mímica, trivial y canciones, por equipos',a=>a=='vivo'?mezclaViva():prepara('mix')],
- trivial:['Trivial','Por equipos, contra el reloj',()=>prepara('trivial')],
+ duelo:['Preguntas a la vez','Un móvil por persona, unos 5 minutos',()=>duelo()],
+ tabuvivo:['Palabra prohibida','Un móvil por persona, unos 8 minutos',()=>duelo('tabu')],
+ mix:['La gran mezcla','Dibujo, mímica, preguntas y canciones, por equipos',a=>a=='vivo'?mezclaViva():prepara('mix')],
+ trivial:['Preguntas','Por equipos, contra el reloj',()=>prepara('trivial')],
  dibuja:['Dibújalo','Dibuja con el dedo y que lo adivinen',a=>a=='vivo'?mezclaViva('dibuja'):prepara('dibuja')],
  parejas:['Telepatía','Por parejas: decid lo mismo a la vez',parejas],
  impostor:['El impostor','Cada persona con su móvil, o pasando uno',impostor],
- tabu:['Tabú','Descríbelo sin decir lo prohibido',()=>prepara('tabu')],
+ tabu:['Palabra prohibida','Descríbelo sin decir lo prohibido',()=>prepara('tabu')],
  pie:['Último en pie','Verdadero o falso para todo el grupo',pie],
  bomba:['La bomba','Di una palabra y pasa el móvil',bomba],
  probable:['¿A quién le pega más?','A la de tres, señalad',()=>cartas('probable',PROBABLE,'Leed la frase. A la de tres, señalad todos a la vez.',c=>`¿A quién le pega más ${c}?`)],
@@ -68,14 +68,14 @@ const JUEGOS={
 };
 const boton=(k,cl='')=>`<button data-k="${k}" class="${cl}" style="--c:var(--c-${k})"><i aria-hidden="true">${ICONOS[k]}</i><span><b>${JUEGOS[k][0]}</b><span>${JUEGOS[k][1]}</span></span></button>`;
 // Los juegos con varios móviles se abren a la vez para todo el grupo
-const VIVOS={duelo:['Trivial a la vez','Un móvil por persona, unos 5 minutos','duelo'],tabuvivo:['Tabú por turnos','Un móvil por persona, unos 8 minutos','tabu'],'mix/vivo':['La gran mezcla','Un móvil por equipo, unos 10 minutos','mix'],'dibuja/vivo':['Dibújalo','Un móvil por equipo, unos 6 minutos','dibuja']};
+const VIVOS={duelo:['Preguntas a la vez','Un móvil por persona, unos 5 minutos','duelo'],tabuvivo:['Palabra prohibida','Un móvil por persona, unos 8 minutos','tabu'],'mix/vivo':['La gran mezcla','Un móvil por equipo, unos 10 minutos','mix'],'dibuja/vivo':['Dibújalo','Un móvil por equipo, unos 6 minutos','dibuja']};
 const botonV=k=>`<button data-v="${k}" style="--c:var(--c-${VIVOS[k][2]})"><i aria-hidden="true">${ICONOS[VIVOS[k][2]]}</i><span><b>${VIVOS[k][0]}</b><span>${VIVOS[k][1]}</span></span></button>`;
 const miEq=()=>G?.e?.[mem.get('yo')]||0,soy=()=>{const y=mem.get('yo');return G?.j.includes(y)?y:null};
 const los=n=>(n=='Pirañas'?'las ':'los ')+n,puntos_=n=>n+(n==1?' punto':' puntos'),y_=l=>l.join(', ').replace(/, ([^,]*)$/,' y $1');
 const organiza=()=>mem.get('org')==G?.c;
 function inicio(){
-  if(!G)return pinta(`<div class="cabecera"><h1>Que la cola se pase volando</h1>${PORTADA}</div><p class="cen">Juegos por equipos para todo el grupo, cada uno con su móvil.</p>
-   <button class="p" id="cr">Crear un grupo</button><button id="un">Unirme a un grupo</button><p id="e" role="status">${navigator.onLine?'':'Ahora no hay cobertura. Podéis jugar con un solo móvil.'}</p><button id="so">Jugar con un solo móvil</button>`,
+  if(!G)return pinta(`<div class="cabecera"><h1>PartyCola</h1>${PORTADA}</div><p class="cen">Juegos por equipos para que la cola se pase volando.</p>
+   <button class="p" id="cr">Crear un grupo</button><button id="un">Unirme a un grupo</button><p id="e" role="status">${navigator.onLine?'':'Ahora no hay cobertura. Podéis jugar con un solo móvil.'}</p><button id="so">Jugar con un solo móvil</button><p class="cen"><a href="privacidad.html">Privacidad</a></p>`,
    {'#cr':creaGrupo,'#un':()=>location.hash='unirse','#so':()=>location.hash='uno'});
   if(!soy())return quienSoy(inicio);
   const q=miEq(),con=G.j.filter(n=>n!=soy()&&G.e?.[n]==q);
@@ -230,9 +230,9 @@ const ops_=(v)=>[...Array(85)].map((_,i)=>`<option ${i+6==v?'selected':''}>${i+6
 const edades=()=>`<b>Edades del grupo</b><div class="row edad"><label>De <select id="ea">${ops_(edad()[0])}</select></label><label>a <select id="eb">${ops_(edad()[1])}</select></label></div><p>Las preguntas se reparten para que nadie juegue con ventaja.</p>`;
 const ponEdades=()=>['#ea','#eb'].forEach(q=>{if($(q))$(q).onchange=()=>{const v=[+$('#ea').value,+$('#eb').value].sort((a,b)=>a-b);mem.set('edad',v);$('#ea').value=v[0];$('#eb').value=v[1]}});
 const EQ=['Dragones','Cóndores','Pirañas','Búfalos'];
-const TIPOS={trivial:'Trivial',dibuja:'Dibujo',mimica:'Mímica',tabu:'Tabú',tararea:'Tararea',vf:'Verdadero o falso'};
+const TIPOS={trivial:'Preguntas',dibuja:'Dibujo',mimica:'Mímica',tabu:'Palabra prohibida',tararea:'Tararea',vf:'Verdadero o falso'};
 const TXT={
- mix:'Cada ronda trae una prueba distinta: preguntas, dibujo, mímica, tabú y canciones.',
+ mix:'Cada ronda trae una prueba distinta: preguntas, dibujo, mímica, palabras prohibidas y canciones.',
  trivial:'Una persona lee la pregunta en voz alta y responde el equipo que tiene el turno.',
  dibuja:'Una persona dibuja en el móvil y su equipo adivina. Van saliendo palabras durante 60 segundos.',
  tabu:'Una persona describe palabras a su equipo durante 60 segundos, sin decir las prohibidas.'};
@@ -342,7 +342,7 @@ const SEG=20,PASO=26;let off=0,rtt=1e9,duN=0;
 async function dapi(b){
   for(let i=0;;i++){try{const a=Date.now(),j=await red.pide('d',G.c,b&&{...b,v:3}),z=Date.now();if(z-a<=rtt+50){rtt=z-a;off=j.ahora-(a+z)/2}return j}
     catch(e){if(i>4||(e.st&&e.st<429))throw e;await new Promise(o=>setTimeout(o,300+Math.random()*600*(i+1)))}}}
-// Tabú por turnos: 12 segundos para prepararse y 60 de juego por equipo
+// Palabra prohibida: 12 segundos para prepararse y 60 de juego por equipo
 const PRE=12,PT=72,turnos=s=>{const o=s.q[0][1].split(',').map(Number);return{o,N:o.length*(o.length==2?3:2)}},dura=s=>s.q[0][0]=='Tabú'?turnos(s).N*PT+6:s.q.length*PASO;
 const tablaS=P=>EQ.map((n,i)=>{const j=P.filter(x=>x.eq==i+1);return j.length&&{n,j:j.map(x=>x.n),p:j.reduce((a,x)=>a+x.p,0)}}).filter(Boolean).sort((a,b)=>b.p-a.p);
 const LIBRE='Por libre',EQD=[LIBRE,...EQ];
@@ -390,7 +390,7 @@ function duelo(tb){
       const f=G.j.filter(n=>!P.some(x=>x.n==n));
       // En el tabú una persona describe y otra adivina; quien no tiene móvil también cuenta
       const solos=tb?T.filter(t=>new Set([...t.j,...G.j.filter(n=>EQ[G.e?.[n]-1]==t.n)]).size<2):[];
-      $('#fa').textContent=solos.length?`En el tabú hacen falta dos personas por equipo, y en ${y_(solos.map(t=>los(t.n)))} solo hay una. Cambiad los equipos o elegid otro juego.`:f.length?`Si tienen móvil, faltan por entrar: ${y_(f)}.`:'Ya estáis todos.';
+      $('#fa').textContent=solos.length?`En este juego hacen falta dos personas por equipo, y en ${y_(solos.map(t=>los(t.n)))} solo hay una. Cambiad los equipos o elegid otro juego.`:f.length?`Si tienen móvil, faltan por entrar: ${y_(f)}.`:'Ya estáis todos.';
       const b=$('#s'),no=T.length<2||solos.length;if(b&&!b._ya){b.disabled=no;if(m)b.textContent=T.length<2?'Falta otro equipo':solos.length?'Falta gente en un equipo':'Empezar'}};ve(d.p);
     let ocupado;cada(1200,async()=>{if(ocupado)return;ocupado=1;try{const d=await dapi();if(!vivo()||!$('#li')||!$('#fa'))return;if(d.s?.id==id&&d.s.t0)corre(d.s);else if(d.s?.id==id){ve(d.p);$('#e').textContent=''}else entra()}catch(e){mal(e)}finally{ocupado=0}})}
   // Empezar de cero abre una sala nueva; los demás móviles lo ven y entran solos
@@ -416,7 +416,7 @@ function duelo(tb){
       pinta(`${cab}<div class="mid"><h1>${ac?`¡Bien! +${M.g}`:mia?'¡Fallo!':'¡Tiempo!'}</h1><p>La respuesta es</p><div class="big">${esc(ops[bien])}</div><div class="card" id="rk">Contando puntos…</div><p id="fr"></p></div>`,X);
       rank(1000,P=>{if(visto!=k||!$('#rk'))return;const T=tabla(P);$('#rk').innerHTML=barras(T.slice(0,5),yo,ant);$('#fr').innerHTML=`<b>${fraseEq(T,yo)}</b>`;ant=puestos(T)})};
     let oc;cada(1200,async()=>{if(oc||visto[0]!='q')return;oc=1;try{const v=visto,d=await dapi();reloj(d);if(v==visto&&$('#e')&&d.s?.id==s.id){const i=+v.slice(1);$('#e').textContent=`${M.i==i?'Respuesta enviada. ':''}Han respondido ${d.p.filter(x=>x.i>i).length} de ${d.p.length}.`}}catch{}finally{oc=0}});cada(150,paso);paso()}
-  // Tabú por turnos: un equipo juega y los demás ven la carta en su móvil para vigilar
+  // Palabra prohibida: un equipo juega y los demás ven la carta en su móvil para vigilar
   function correTabu(s){
     limpia();MENU={r:REGLAS.tabuvivo,...cero(s)};let ido;const{o,N}=turnos(s),mazo=baraja(TABU,azar(s.id));let M=mem.get('du');if(M?.id!=s.id||M.yo!=yo)M={id:s.id,yo,eq,p:0,t:-1,n:0};eq=M.eq||eq;vigila();mem.set('du',M);
     let P=[],visto='',env,suc,oc,nv=-1;const T=k=>o[k%o.length],carta=(k,n)=>mazo[(k*11+n)%mazo.length],lee=d=>{if(vivo()&&d.s?.id==s.id){P=d.p;act()}else if(!ido)ido=otraSala(d,s)};let act=()=>{};
