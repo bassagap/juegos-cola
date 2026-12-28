@@ -71,19 +71,19 @@ const boton=(k,cl='')=>`<button data-k="${k}" class="${cl}" style="--c:var(--c-$
 const VIVOS={duelo:['Preguntas a la vez','Un móvil por persona, unos 5 minutos','duelo'],tabuvivo:['Palabra prohibida','Un móvil por persona, unos 8 minutos','tabu'],'mix/vivo':['La gran mezcla','Un móvil por equipo, unos 10 minutos','mix'],'dibuja/vivo':['Dibújalo','Un móvil por equipo, unos 6 minutos','dibuja']};
 const botonV=k=>`<button data-v="${k}" style="--c:var(--c-${VIVOS[k][2]})"><i aria-hidden="true">${ICONOS[VIVOS[k][2]]}</i><span><b>${VIVOS[k][0]}</b><span>${VIVOS[k][1]}</span></span></button>`;
 const miEq=()=>G?.e?.[mem.get('yo')]||0,soy=()=>{const y=mem.get('yo');return G?.j.includes(y)?y:null};
-const los=n=>(n=='Pirañas'?'las ':'los ')+n,puntos_=n=>n+(n==1?' punto':' puntos'),y_=l=>l.join(', ').replace(/, ([^,]*)$/,' y $1');
+const los=n=>(n=='Pirañas'?'las ':'los ')+n,puntos_=n=>n+(n==1?' punto':' puntos'),del_=n=>('de '+los(n)).replace(/^de els /,'dels '),y_=l=>l.join(', ').replace(/, ([^,]*)$/,' y $1');
 const organiza=()=>mem.get('org')==G?.c;
 function inicio(){
   if(!G)return pinta(`<div class="cabecera"><h1>PartyCola</h1>${PORTADA}</div><p class="cen">Juegos por equipos para que la cola se pase volando.</p>
-   <button class="p" id="cr">Crear un grupo</button><button id="un">Unirme a un grupo</button><p id="e" role="status">${navigator.onLine?'':'Ahora no hay cobertura. Podéis jugar con un solo móvil.'}</p><button id="so">Jugar con un solo móvil</button><p class="cen"><a href="privacidad.html">Privacidad</a></p>`,
-   {'#cr':creaGrupo,'#un':()=>location.hash='unirse','#so':()=>location.hash='uno'});
+   <button class="p" id="cr">Crear un grupo</button><button id="un">Unirme a un grupo</button><p id="e" role="status">${navigator.onLine?'':'Ahora no hay cobertura. Podéis jugar con un solo móvil.'}</p><button id="so">Jugar con un solo móvil</button><p class="cen"><a href="privacidad.html">Privacidad</a></p>${OTRO_IDIOMA()}`,
+   {'#idi':cambiaIdioma,'#cr':creaGrupo,'#un':()=>location.hash='unirse','#so':()=>location.hash='uno'});
   if(!soy())return quienSoy(inicio);
   const q=miEq(),con=G.j.filter(n=>n!=soy()&&G.e?.[n]==q);
   pinta(`<div class="top"><span style="text-align:left">Hola, ${esc(soy())}</span><span>Grupo ${G.c}</span></div>
    <div class="mid"><h1>${q?`¡Vas con ${los(EQ[q-1])}!`:'Ya estás en el grupo'}</h1><p>${con.length?`En tu equipo: ${y_(con.map(esc))}.`:'De momento no hay nadie más en tu equipo.'}</p><div id="viv"></div><p id="esp">${organiza()?'Cuando elijas un juego, se abrirá en todos los móviles.':'Espera aquí. Cuando alguien elija un juego, se abrirá solo en tu móvil.'}</p></div>
    <button class="${organiza()?'p':''}" id="ju">Elegir juego</button>
-   <div class="row"><button id="gr">Invitar a alguien</button><button id="eqs">Equipos</button></div><div class="row"><button id="mr">Marcador</button><button id="ca">Cambiar de equipo</button></div><button id="sal">Salir del grupo</button>`,
-   {'#ju':()=>location.hash='elige','#gr':()=>location.hash='grupo','#eqs':()=>location.hash='equipos','#mr':()=>location.hash='marcador','#ca':()=>mueve(soy(),inicio),
+   <div class="row"><button id="gr">Invitar a alguien</button><button id="eqs">Equipos</button></div><div class="row"><button id="mr">Marcador</button><button id="ca">Cambiar de equipo</button></div><button id="sal">Salir del grupo</button>${OTRO_IDIOMA()}`,
+   {'#idi':cambiaIdioma,'#ju':()=>location.hash='elige','#gr':()=>location.hash='grupo','#eqs':()=>location.hash='equipos','#mr':()=>location.hash='marcador','#ca':()=>mueve(soy(),inicio),
     '#sal':()=>{if(confirm(`¿Salir del grupo ${G.c}? Puedes volver con el código.`)){G=null;guardaG();mem.set('yo',null);inicio()}}});
   if(q)document.documentElement.style.setProperty('--bg',`var(--e${q})`);
   refresca(inicio)}
@@ -137,7 +137,7 @@ async function envia(){if(enviando)return;enviando=1;try{while(pend.length){cons
 addEventListener('online',()=>envia().then(trae).catch(()=>{}));
 const llano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function apunta(juego,equipos,cat={},id){if(!G)return;
-  const b={tipo:'partida',id:id||Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0'),juego,equipos,cat};
+  ({equipos,cat}=pasaP('es',{equipos,cat}));const b={tipo:'partida',id:id||Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0'),juego,equipos,cat};
   pend.push([G.c,b]);mem.set('pend',pend);G.h.push({id:b.id,t:Date.now()/1000,juego,equipos,cat});guardaG();envia()}
 const GUARDADO=()=>G?`<p>Resultado guardado en el grupo ${G.c}.</p>`:'<p>Para guardar resultados, cread un grupo desde la portada.</p>';
 function grupo(cod){
@@ -193,7 +193,7 @@ function mueve(n,sig){limpia();const yo=n==soy(),q=G.e?.[n]||0;
    '#qu':async()=>{if(!confirm(`¿Quitar a ${n} del grupo?`))return;try{await api(G.c,{tipo:'quitar',nombre:n});G.j=G.j.filter(x=>x!=n);guardaG();sig()}catch{$('#e').textContent='No hay conexión. Vuelve a intentarlo.'}}})}
 function marcador(){
   limpia();const v={},duo={},cat={},ve={};fijos().forEach(t=>ve[t.n]=0);G.j.forEach(n=>v[n]=0);
-  for(const p of G.h){const m=Math.max(...p.equipos.map(e=>e.p));
+  const H=IDIOMA=='es'?G.h:G.h.map(p=>pasaP(IDIOMA,p));for(const p of H){const m=Math.max(...p.equipos.map(e=>e.p));
     for(const e of p.equipos){if(m>0&&e.p==m&&e.n in ve)ve[e.n]++;if(m>0&&e.p==m)e.j.forEach(n=>v[n]=(v[n]||0)+1)}
     if(p.juego=='parejas')for(const e of p.equipos)if(e.j.length>1){const k=[...e.j].sort().join(' y ');duo[k]=(duo[k]||0)+e.p}
     for(const k in p.cat||{}){cat[k]=cat[k]||[0,0];cat[k][0]+=p.cat[k][0];cat[k][1]+=p.cat[k][1]}}
@@ -203,7 +203,7 @@ function marcador(){
   ${fijos().length>1?`<h2>Por equipos</h2><div class="card">${Object.entries(ve).sort((a,b)=>b[1]-a[1]).map(([n,x])=>fila(n,x+(x==1?' victoria':' victorias'))+`<p style="font-size:16px">${fijos().find(t=>t.n==n).j.map(esc).join(', ')}</p>`).join('')}</div>`:''}
   <h2>Por persona</h2><div class="card">${r.length?r.map(([n,x])=>fila(esc(n),x+(x==1?' victoria':' victorias'))).join(''):'Todavía no hay nadie en el grupo.'}</div>
   ${G.h.length?`<h2>Estadísticas</h2><div class="card">${fila('Partidas jugadas',G.h.length)}${d&&d[1]?fila('Pareja más compenetrada',`${esc(d[0])} (${d[1]})`):''}${cs.map(([k,x])=>fila(esc(k),`${x[0]} de ${x[1]} aciertos`)).join('')}</div>
-  <h2>Últimas partidas</h2><div class="card">${[...G.h].sort((a,b)=>b.t-a.t).slice(0,8).map(p=>{const m=Math.max(...p.equipos.map(e=>e.p));return fila(JUEGOS[p.juego]?.[0]||'',m>0?p.equipos.filter(e=>e.p==m).map(e=>esc(e.n)).join(', '):'Sin puntos')}).join('')}</div>`:''}
+  <h2>Últimas partidas</h2><div class="card">${[...H].sort((a,b)=>b.t-a.t).slice(0,8).map(p=>{const m=Math.max(...p.equipos.map(e=>e.p));return fila(JUEGOS[p.juego]?.[0]||'',m>0?p.equipos.filter(e=>e.p==m).map(e=>esc(e.n)).join(', '):'Sin puntos')}).join('')}</div>`:''}
   <button class="p" id="ju">Elegir juego</button>`,{...X,'#ju':()=>location.hash='elige'})}
 // Apunta quién ha ganado en los juegos sin equipos
 const ANOTA=()=>G?.j.length?'<button id="an">Apuntar quién ha ganado</button>':'';
@@ -353,7 +353,7 @@ const barras=(l,yo,ant={})=>{const m=Math.max(1,l[0]?.p||0);return l.map((e,i)=>
 const puestos=l=>Object.fromEntries(l.map((e,i)=>[e.n,i]));
 function fraseEq(T,yo){const i=T.findIndex(e=>e.j.includes(yo));if(i<0||T.length<2)return'';const y=T[i];
   if(!i)return T[1].p==y.p?`Tu equipo va empatado con ${los(T[1].n)}.`:`Tu equipo va en cabeza, con ${puntos_(y.p-T[1].p)} de ventaja.`;
-  return T[0].p==y.p?'Tu equipo va empatado en cabeza.':`Tu equipo va ${i+1}.º, a ${puntos_(T[0].p-y.p)} de ${los(T[0].n)}.`}
+  return T[0].p==y.p?'Tu equipo va empatado en cabeza.':`Tu equipo va ${i+1}.º, a ${puntos_(T[0].p-y.p)} ${del_(T[0].n)}.`}
 function frase(P,yo){const y=P.find(x=>x.n==yo);if(!y||P.length<2)return'';const o=P.filter(x=>x!=y).sort((a,b)=>b.p-a.p),mas=o.filter(x=>x.p>y.p),pos=mas.length+1;
   if(pos==1)return o[0].p==y.p?`Vas en cabeza, empatando con ${esc(o[0].n)}.`:`Vas en cabeza, con ${y.p-o[0].p} puntos de ventaja sobre ${esc(o[0].n)}.`;
   const x=mas[mas.length-1];return`Vas ${pos}.º de ${P.length}, a ${x.p-y.p} de ${esc(x.n)}.`}
@@ -382,7 +382,7 @@ function duelo(tb){
     const jefe=P=>(P.find(x=>x.n==G.a?.por)||P[0])?.n,J=jefe(d.p),m=!J||J==yo,por=esc(J||'');
     pinta(`${top_(tit)}<h1>${tit}</h1><p>${m?'Cuando estéis todos, toca «Empezar».':`<b>Ya estás dentro.</b> Espera a que empiece ${por}.`}</p><div id="li"></div><p id="fa"></p>${m?'<button class="p" id="s">Empezar</button>':''}<p id="e" role="status"></p><div class="card"><b>Cómo se juega</b>${lista_(R_)}</div>
      <details><summary>Opciones</summary><div class="opc">${tb?'':edades()}<button id="ca">Cambiar de equipo</button>${m?'':'<button id="s">Empezar yo la partida</button>'}</div></details>`,
-    {...X,'#ca':()=>mueve(yo,()=>{eq=miEq()||eq;entra()}),'#s':()=>{if(tb){const or=[1,2,3,4].filter(e=>Pl.some(x=>x.eq==e));return ya([...Array(15)].map(()=>['Tabú',baraja(or).join(','),'-','-','-','-',0]))}
+    {...X,'#ca':()=>mueve(yo,()=>{eq=miEq()||eq;entra()}),'#s':()=>{if(tb){const or=[1,2,3,4].filter(e=>Pl.some(x=>x.eq==e));return ya([...Array(15)].map(()=>['Tabú',baraja(or).join(','),IDIOMA,'-','-','-',0]))}
         const usa=[...Array(11)].map(()=>{const q=sacaQ(),o=baraja(q.slice(2));return[q[0],q[1],...o,o.indexOf(q[2])]});
         for(let i=0;i<4;i++){const q=saca('vf',VF);usa.push(['Verdadero o falso',q[0],'Verdadero','Falso','-','-',q[1]?0:1])}ya(baraja(usa))}});
     async function ya(q){const bs=[$('#s')];bs.forEach(b=>{b.disabled=true;b._ya=1});try{const d=await dapi({tipo:'empieza',id,q});if(vivo()&&d.s?.t0)corre(d.s)}catch(e){bs.forEach(b=>{b.disabled=false;b._ya=0});mal(e)}}
@@ -409,7 +409,7 @@ function duelo(tb){
       if(f=='c')return pinta(`${top_(tit)}<div class="mid cen"><h1>¡Preparados!</h1><div class="big" id="cu" style="font-size:110px">${Math.ceil(-el)}</div><p>Juegas con ${los(EQ[eq-1])}.</p></div>`,X);
       if(f=='f'){limpia();if(M.i>=0)punto();return acaba()}
       const q=s.q[i],bien=q[6],ops=q.slice(2,6).filter(o=>o!='-'),cab=`${top_('',`${i+1} de ${n}<br>Tú: ${puntos_(M.p)}`)}`;
-      if(f=='q'){q[0]=='Verdadero o falso'?visto_('vf',q[1]):visto_('tri2',q[1]);pinta(`${cab}<div class="bar"><div></div></div><p>${esc(q[0])}</p><div class="mid"><div class="big" style="font-size:clamp(24px,7vw,34px)">${esc(q[1])}</div></div><div class="ops">${ops.map(o=>`<button data-o>${esc(o)}</button>`).join('')}</div><p id="e" role="status">&nbsp;</p>`,
+      if(f=='q'){/^(Verdadero|Cert) o fals/.test(q[0])?visto_('vf',q[1]):visto_('tri2',q[1]);pinta(`${cab}<div class="bar"><div></div></div><p>${esc(q[0])}</p><div class="mid"><div class="big" style="font-size:clamp(24px,7vw,34px)">${esc(q[1])}</div></div><div class="ops">${ops.map(o=>`<button data-o>${esc(o)}</button>`).join('')}</div><p id="e" role="status">&nbsp;</p>`,
         {...X,'[data-o]':(b,j)=>{const t=(Date.now()+off-s.t0)/1000-i*PASO;if(M.i>=i||t>SEG)return;const ok=j==bien,g=ok?80+Math.round(20*(1-t/SEG)):0;M={...M,i,sel:j,g,p:M.p+g,ok:M.ok+ok};mem.set('du',M);marca();punto()}});
         const marca=()=>{$$('[data-o]').forEach((o,x)=>{o.disabled=true;if(x==M.sel){o.style.background='var(--ink)';o.style.color='#fff'}});$('#e').textContent='Respuesta enviada. A esperar a los demás.'};if(M.i==i)marca();return}
       const mia=M.i==i,ac=mia&&M.sel==bien;if(ac)confeti(26,1);if(mia)pita(ac?1040:200,.2);else{M={...M,i,sel:-1,g:0};mem.set('du',M);punto()}
@@ -418,7 +418,7 @@ function duelo(tb){
     let oc;cada(1200,async()=>{if(oc||visto[0]!='q')return;oc=1;try{const v=visto,d=await dapi();reloj(d);if(v==visto&&$('#e')&&d.s?.id==s.id){const i=+v.slice(1);$('#e').textContent=`${M.i==i?'Respuesta enviada. ':''}Han respondido ${d.p.filter(x=>x.i>i).length} de ${d.p.length}.`}}catch{}finally{oc=0}});cada(150,paso);paso()}
   // Palabra prohibida: un equipo juega y los demás ven la carta en su móvil para vigilar
   function correTabu(s){
-    limpia();MENU={r:REGLAS.tabuvivo,...cero(s)};let ido;const{o,N}=turnos(s),mazo=baraja(TABU,azar(s.id));let M=mem.get('du');if(M?.id!=s.id||M.yo!=yo)M={id:s.id,yo,eq,p:0,t:-1,n:0};eq=M.eq||eq;vigila();mem.set('du',M);
+    limpia();MENU={r:REGLAS.tabuvivo,...cero(s)};let ido;const{o,N}=turnos(s),len=s.q[0][2]=='ca'?'ca':'es';let mazo=baraja(TABU,azar(s.id));if(len!=IDIOMA)tabuEn(len).then(t=>{mazo=baraja(t,azar(s.id));visto='';act()}).catch(()=>{});let M=mem.get('du');if(M?.id!=s.id||M.yo!=yo)M={id:s.id,yo,eq,p:0,t:-1,n:0};eq=M.eq||eq;vigila();mem.set('du',M);
     let P=[],visto='',env,suc,oc,nv=-1;const T=k=>o[k%o.length],carta=(k,n)=>mazo[(k*11+n)%mazo.length],lee=d=>{if(vivo()&&d.s?.id==s.id){P=d.p;act()}else if(!ido)ido=otraSala(d,s)};let act=()=>{};
     const quien=k=>P.find(x=>x.eq==T(k)&&x.i==k+1);
     async function manda(k){mem.set('du',M);if(env){suc=1;return}env=1;do{suc=0;try{lee(await dapi({tipo:'punto',id:s.id,n:yo,eq,p:M.p,ok:Math.min(99,M.n),i:k+1}))}catch{}}while(suc);env=0}

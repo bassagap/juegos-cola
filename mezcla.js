@@ -7,7 +7,7 @@ const mzTel=()=>{let t=mem.get('mz-tel');if(!t){t=Math.random().toString(36).sli
 const mzEq=e=>EQ[e-1],mzAhora=()=>Date.now()+mzOff;
 
 // --- Parte pura: misma entrada, mismo resultado en todos los móviles
-const mzLimpio=t=>llano(String(t)).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['el','la','los','las','un','una','unos','unas','lo','de','del','al','a','en'].includes(x)).map(x=>x.length>3?x.replace(/s$/,''):x).join('');
+const mzLimpio=t=>llano(String(t)).replace(/·/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['el','la','los','las','un','una','unos','unas','lo','de','del','al','a','en','els','les','l','d','dels','als'].includes(x)).map(x=>x.length>3?x.replace(/s$/,''):x).join('');
 function mzIgual(a,b){a=mzLimpio(a);b=mzLimpio(b);if(!a||!b)return false;if(a==b)return true;
   if(b.length<6||Math.abs(a.length-b.length)>1)return false; // una errata en palabras largas vale
   let i=0;while(i<a.length&&a[i]==b[i])i++;const x=a.length>=b.length?1:0,y=b.length>=a.length?1:0;return a.slice(i+x)==b.slice(i+y)}
