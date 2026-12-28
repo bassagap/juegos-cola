@@ -40,17 +40,13 @@ const REGLAS={
  dibuja:["Juga un equip cada vegada. Una persona agafa el mòbil i veu la paraula secreta.","Toca «Dibuixa» i dibuixa, sense lletres ni números. El seu equip ho diu en veu alta.","Si ho encerten, surt una altra paraula. Hi ha 60 segons i cada encert val un punt.","En acabar, el mòbil passa a l'equip següent."],
  tabu:["Juga un equip cada vegada. Una persona agafa el mòbil i descriu la paraula al seu equip.","No pot dir la paraula ni les prohibides. Algú d'un altre equip mira i vigila.","Surten paraules durant 60 segons i cada encert val un punt.","En acabar, el mòbil passa a l'equip següent."],
  mix:["Cada ronda porta una prova diferent i la fan tots els equips, un darrere l'altre.","La pantalla diu sempre quin equip juga i qui agafa el mòbil.","En acabar cada torn, el mòbil passa a l'equip següent."],
- duelo:["Responeu tots alhora, cadascú amb el seu mòbil. No hi ha torns.","Són 15 preguntes de 20 segons. Encertar val 80 punts i la rapidesa en suma fins a 20 més.","Quan heu respost tots, surt la següent.","Cada equip puntua amb la mitjana dels seus."],
- tabuvivo:["Juga un equip cada vegada, durant 60 segons. L'ordre se sorteja.","Una persona de l'equip toca «Descric jo» i descriu la paraula sense dir les prohibides.","Els altres equips veuen la carta al seu mòbil i vigilen."],
- mixvivo:["Un mòbil per equip. La pantalla diu a cada prova qui juga.","A les preguntes responeu tots alhora. A la paraula prohibida i la mímica va un equip darrere l'altre.","Al dibuix, un equip dibuixa i els altres escriuen què és.","A les cançons, un equip taral·leja i els altres premen el botó per respondre."],
- dibujavivo:["Un mòbil per equip. L'ordre dels equips se sorteja.","Un equip dibuixa paraules secretes durant 60 segons i els altres escriuen què són.","Cada paraula és per a qui l'encerta primer. Qui dibuixa també puntua."]};
+ jugar:["Tothom juga alhora, cadascú amb el seu mòbil. Qui no tingui mòbil juga amb el seu equip.","Comença amb preguntes i després van sortint rondes diferents.","Abans de cada ronda, el teu mòbil et diu què has de fer.","Si una ronda no us agrada, se salta i la partida continua."]};
 const X={'#x':()=>location.hash=''};
 const JUEGOS={
- duelo:["Preguntes alhora","Un mòbil per persona, uns 5 minuts",()=>duelo()],
- tabuvivo:["Paraula prohibida","Un mòbil per persona, uns 8 minuts",()=>duelo('tabu')],
- mix:["La gran barreja","Dibuix, mímica, preguntes i cançons, per equips",a=>a=='vivo'?mezclaViva():prepara('mix')],
+ jugar:['La partida','',()=>jugar()],
+ mix:["La gran barreja","Dibuix, mímica, preguntes i cançons, per equips",()=>prepara('mix')],
  trivial:["Preguntes","Per equips, contra rellotge",()=>prepara('trivial')],
- dibuja:["Dibuixa-ho","Dibuixa amb el dit i que ho endevinin",a=>a=='vivo'?mezclaViva('dibuja'):prepara('dibuja')],
+ dibuja:["Dibuixa-ho","Dibuixa amb el dit i que ho endevinin",()=>prepara('dibuja')],
  parejas:["Telepatia","Per parelles: digueu el mateix alhora",parejas],
  impostor:["L'impostor","Cadascú amb el seu mòbil, o passant-ne un",impostor],
  tabu:["Paraula prohibida","Descriu-ho sense dir les prohibides",()=>prepara('tabu')],
@@ -62,17 +58,15 @@ const JUEGOS={
  grupo:["El vostre grup",'',grupo],
  unirse:["Unir-se",'',unirse],
  equipos:["Equips",'',()=>G?equipos():location.hash=''],
- elige:["Tria un joc",'',()=>G?eligeJuego():location.hash=''],
+ elige:["Altres jocs",'',()=>G?eligeJuego():location.hash=''],
  uno:["Un sol mòbil",'',eligeJuego],
  marcador:['Marcador','',()=>G?(marcador(),refresca(marcador)):location.hash='']
 };
 const boton=(k,cl='')=>`<button data-k="${k}" class="${cl}" style="--c:var(--c-${k})"><i aria-hidden="true">${ICONOS[k]}</i><span><b>${JUEGOS[k][0]}</b><span>${JUEGOS[k][1]}</span></span></button>`;
-// Los juegos con varios móviles se abren a la vez para todo el grupo
-const VIVOS={duelo:["Preguntes alhora","Un mòbil per persona, uns 5 minuts",'duelo'],tabuvivo:["Paraula prohibida","Un mòbil per persona, uns 8 minuts",'tabu'],'mix/vivo':["La gran barreja","Un mòbil per equip, uns 10 minuts",'mix'],'dibuja/vivo':["Dibuixa-ho","Un mòbil per equip, uns 6 minuts",'dibuja']};
-const botonV=k=>`<button data-v="${k}" style="--c:var(--c-${VIVOS[k][2]})"><i aria-hidden="true">${ICONOS[VIVOS[k][2]]}</i><span><b>${VIVOS[k][0]}</b><span>${VIVOS[k][1]}</span></span></button>`;
+// La partida con varios móviles se abre a la vez para todo el grupo
+const VIVOS={jugar:1},ANTIGUOS={duelo:"Preguntes alhora",tabuvivo:"Paraula prohibida"};
 const miEq=()=>G?.e?.[mem.get('yo')]||0,soy=()=>{const y=mem.get('yo');return G?.j.includes(y)?y:null};
 const los=n=>(n=="Piranyes"?"les ":"els ")+n,puntos_=n=>n+(n==1?" punt":" punts"),del_=n=>('de '+los(n)).replace(/^de els /,'dels '),y_=l=>l.join(', ').replace(/, ([^,]*)$/," i $1");
-const organiza=()=>mem.get('org')==G?.c;
 function inicio(){
   if(!G)return pinta(`<div class="cabecera"><h1>PartyCola</h1>${PORTADA}</div><p class="cen">Jocs per equips perquè la cua passi volant.</p>
    <button class="p" id="cr">Crea un grup</button><button id="un">Uneix-me a un grup</button><p id="e" role="status">${navigator.onLine?'':"Ara no hi ha cobertura. Podeu jugar amb un sol mòbil."}</p><button id="so">Juga amb un sol mòbil</button><p class="cen"><a href="privacidad.html">Privacitat</a></p>${OTRO_IDIOMA()}`,
@@ -80,23 +74,23 @@ function inicio(){
   if(!soy())return quienSoy(inicio);
   const q=miEq(),con=G.j.filter(n=>n!=soy()&&G.e?.[n]==q);
   pinta(`<div class="top"><span style="text-align:left">Hola, ${esc(soy())}</span><span>Grup ${G.c}</span></div>
-   <div class="mid"><h1>${q?`Vas amb ${los(EQ[q-1])}!`:"Ja ets al grup"}</h1><p>${con.length?`Al teu equip: ${y_(con.map(esc))}.`:"De moment no hi ha ningú més al teu equip."}</p><div id="viv"></div><p id="esp">${organiza()?"Quan triïs un joc, s'obrirà a tots els mòbils.":"Espera aquí. Quan algú triï un joc, s'obrirà sol al teu mòbil."}</p></div>
-   <button class="${organiza()?'p':''}" id="ju">Tria un joc</button>
-   <div class="row"><button id="gr">Convida algú</button><button id="eqs">Equips</button></div><div class="row"><button id="mr">Marcador</button><button id="ca">Canvia d'equip</button></div><button id="sal">Surt del grup</button>${OTRO_IDIOMA()}`,
-   {'#idi':cambiaIdioma,'#ju':()=>location.hash='elige','#gr':()=>location.hash='grupo','#eqs':()=>location.hash='equipos','#mr':()=>location.hash='marcador','#ca':()=>mueve(soy(),inicio),
+   <div class="mid"><h1>${q?`Vas amb ${los(EQ[q-1])}!`:"Ja ets al grup"}</h1><p>${con.length?`Al teu equip: ${y_(con.map(esc))}.`:"De moment no hi ha ningú més al teu equip."}</p><p id="esp">${G.j.length<2?"Convida algú per poder jugar.":"Toca «Juga» i s'obrirà a tots els mòbils."}</p><p id="e" role="status"></p></div>
+   <div id="viv"></div><button class="p jugar" id="ju" ${G.j.length<2?'disabled':''}>Juga</button>
+   <div class="row"><button id="gr">Convida algú</button><button id="eqs">Equips</button></div><div class="row"><button id="mr">Marcador</button><button id="ot">Altres jocs</button></div><button id="sal">Surt del grup</button>${OTRO_IDIOMA()}`,
+   {'#idi':cambiaIdioma,'#ju':abreJuego,'#gr':()=>location.hash='grupo','#eqs':()=>location.hash='equipos','#mr':()=>location.hash='marcador','#ot':()=>location.hash='elige',
     '#sal':()=>{if(confirm(`Vols sortir del grup ${G.c}? Hi pots tornar amb el codi.`)){G=null;guardaG();mem.set('yo',null);inicio()}}});
   if(q)document.documentElement.style.setProperty('--bg',`var(--e${q})`);
   refresca(inicio)}
 function eligeJuego(){
   const con=G&&location.hash!='#uno',unos=['trivial','dibuja','tabu','mix','parejas','impostor','pie','bomba','probable','nunca','prefieres'];
-  pinta(`${top_(con?"Grup "+G.c:"Un sol mòbil")}<h1>A què juguem?</h1>
-   ${con?`<p>S'obre alhora a tots els mòbils.</p><p id="e" role="status"></p><div class="g">${Object.keys(VIVOS).map(botonV).join('')}</div><details><summary>Més jocs, amb un sol mòbil</summary><div class="opc">`:''}<p>Es passa de mà en mà. Funciona sense cobertura.</p><div class="g">${unos.map(k=>boton(k)).join('')}</div>${con?'</div></details>':''}`,
-   {...X,'[data-k]':b=>location.hash=b.dataset.k,'[data-v]':async b=>{const k=b.dataset.v;$('#e').textContent="S'està obrint a tots els mòbils…";
-     try{await trae();const a=G.a?.k;if(a&&a!=k&&(await viva(a))?.s?.t0&&!confirm(`El teu grup està jugant a ${VIVOS[a][0]}. Ho deixeu tots i obriu ${VIVOS[k][0]}?`)){$('#e').textContent='';return}
-      const j=await api(G.c,{tipo:'juego',k,por:soy()||''});await trae();mem.set('va',G.a?.t||0);irA(G.a?.k||k)}catch{if($('#e')){$('#e').textContent="No hi ha connexió. Prova amb un joc d'un sol mòbil.";scrollTo(0,0)}}}})}
-// La partida de este juego que está abierta ahora mismo, si hay
-async function viva(k){const d=k=='duelo'||k=='tabuvivo'?await dapi():await mzApi();
-  return(d.p?d.p.length&&(!d.s?.t0||d.ahora<+d.s.t0+dura(d.s)*1000):d.s&&(d.e||[]).some(e=>e.d?.h&&d.ahora-e.d.h<20000)&&(!d.s.t0||!d.s.plan||d.ahora-d.s.t0<mzTotal(d.s.plan)*1000))?d:null}
+  pinta(`${top_(con?"Grup "+G.c:"Un sol mòbil")}<h1>${con?"Altres jocs":"A què juguem?"}</h1><p>Es juguen amb un sol mòbil, que passa de mà en mà. Funcionen sense cobertura.</p><div class="g">${unos.map(k=>boton(k)).join('')}</div>`,
+   {...X,'[data-k]':b=>location.hash=b.dataset.k})}
+// Abre la partida en todos los móviles del grupo
+async function abreJuego(b){const t=b.textContent;b.disabled=true;b.textContent="S'està obrint a tots els mòbils…";
+  try{await trae();if(!(G.a?.k=='jugar'&&await viva('jugar')))await api(G.c,{tipo:'juego',k:'jugar',por:soy()||''});await trae();mem.set('va',G.a?.t||0);irA('jugar')}
+  catch{if(b.isConnected){b.disabled=false;b.textContent=t;if($('#e'))$('#e').textContent="No hi ha connexió. Mentrestant, prova «Altres jocs», que funcionen sense cobertura."}}}
+// La partida que está abierta ahora mismo, si hay
+async function viva(k){if(!(k in VIVOS))return null;const d=await xApi();return d.s&&(d.s.t0?xViva(d):Object.values(d.e).some(e=>xOjo(e,20)))?d:null}
 // Entrar en un juego de varios móviles. Un juego no deja otro detrás en el historial
 let pase;const irA=k=>{pase=k;const h=location.hash.slice(1);h&&h!='grupo'?location.replace('#'+k):location.hash=k};
 // «Atrás» del teléfono en plena partida pregunta antes de salir
@@ -108,16 +102,16 @@ function refresca(vuelve){
   const firma=()=>JSON.stringify([[...G.j].sort(),G.h.length,G.j.map(n=>n+(G.e?.[n]||0)).sort()]),f0=firma(),c=G.c,h0=location.hash;let oc,ult='';
   const mira=async()=>{if(oc||document.hidden)return;oc=1;try{const k=G.a?.k;let h='';
       if(k&&$('#viv')){const d=await viva(k);
-        if(d)h=`<button class="p aviso" id="ir">${d.s?.t0?"Estan jugant a":"Jugareu a"} ${VIVOS[k][0]}<small>Toca per entrar</small></button>`}
+        if(d)h=`<button class="p aviso" id="ir">${d.s?.t0?"Ja estan jugant":"La partida està a punt de començar"}<small>Toca per entrar</small></button>`}
       if(location.hash!=h0||G?.c!=c)return;
-      if(h!=ult&&$('#viv')){ult=h;$('#viv').innerHTML=h;if($('#esp'))$('#esp').hidden=!!h;if($('#ir'))$('#ir').onclick=()=>irA(k)}
-      if(!$('#nom')?.value&&document.activeElement!=$('#nom')&&!$('dialog')&&firma()!=f0){const y=scrollY;limpia();vuelve();scrollTo(0,y)}
+      if(h!=ult&&$('#viv')){ult=h;$('#viv').innerHTML=h;if($('#esp'))$('#esp').hidden=!!h;if($('#ju'))$('#ju').hidden=!!h;if($('#ir'))$('#ir').onclick=()=>irA(k)}
+      if(!$('#nom')?.value&&document.activeElement!=$('#nom')&&!$('dialog')&&firma()!=f0){const y=scrollY;const q=quieto;limpia();vuelve();quieto=q;scrollTo(0,y)}
     }catch{}finally{oc=0}};
   cada(1500,mira);mira()}
 // Si alguien del grupo abre un juego, este móvil va detrás. Quien juega con un solo móvil no se mueve
 let vigi;setInterval(async()=>{if(!G||!soy()||vigi||document.hidden)return;vigi=1;const c=G.c;
   try{await trae();const a=G?.a,h=location.hash.slice(1),k=h.split('/')[0];red_(0);
-    if(G?.c==c&&a?.k&&a.t>(mem.get('va')||0)&&Date.now()-a.t<72e5&&(!h||SINC.includes(k)&&k!='uno'||h in VIVOS)&&!$('#nom')?.value&&!$('dialog')){
+    if(G?.c==c&&a?.k in VIVOS&&a.t>(mem.get('va')||0)&&Date.now()-a.t<72e5&&(!h||SINC.includes(k)&&k!='uno'||h in VIVOS)&&!$('#nom')?.value&&!$('dialog')){
       // Quien llega cuando la partida ya acabó se queda en su pantalla
       if(Date.now()-a.t>6e4&&!await viva(a.k)){mem.set('va',a.t);return}
       mem.set('va',a.t);if(location.hash.slice(1)==h&&h!=a.k){pita(880,.15);irA(a.k)}}}
@@ -132,7 +126,7 @@ const api=(c,b)=>red.pide('g',c,b);
 // Los grupos creados en el servidor anterior se copian desde la memoria del móvil la primera vez
 async function copiaG(){const{c,j,h,e}=G;try{await api(c,{tipo:'grupo'})}catch(x){if(x.st!=409)throw x}
   for(const n of j)await api(c,{tipo:'jugador',nombre:n,e:e?.[n]||0});for(const p of h.slice(-60))await api(c,{tipo:'partida',id:p.id,juego:p.juego,equipos:p.equipos,cat:p.cat||{},t:Math.trunc(p.t)}).catch(()=>{})}
-let entrando;async function trae(){if(!G||entrando)return;const c=G.c;let d;try{d=await api(c)}catch(x){if(x.st!=404||G?.c!=c||G.nube)throw x;await copiaG();d=await api(c)}if(G?.c!=c)return;const ids=new Set(d.partidas.map(p=>p.id));G={c,j:d.jugadores,h:[...d.partidas,...pend.filter(x=>x[0]==c&&x[1].tipo=='partida'&&!ids.has(x[1].id)).map(x=>({t:Date.now()/1000,...x[1]}))],e:d.eq||{},a:d.a,nube:1};guardaG()}
+let entrando;async function trae(){if(!G||entrando)return;const c=G.c;let d;try{d=await api(c)}catch(x){if(x.st!=404||G?.c!=c||G.nube)throw x;await copiaG();d=await api(c)}if(G?.c!=c)return;const ids=new Set(d.partidas.map(p=>p.id));G={c,j:d.jugadores,h:[...d.partidas,...pend.filter(x=>x[0]==c&&x[1].tipo=='partida'&&!ids.has(x[1].id)).map(x=>({t:Date.now()/1000,...x[1]}))],e:d.eq||{},a:d.a,aj:d.aj,nube:1};guardaG()}
 async function envia(){if(enviando)return;enviando=1;try{while(pend.length){const[c,b]=pend[0];try{await api(c,b)}catch(e){if(!e.st||e.st>=429)break}pend.shift();mem.set('pend',pend)}}finally{enviando=0}}
 addEventListener('online',()=>envia().then(trae).catch(()=>{}));
 const llano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -182,9 +176,9 @@ function casa(){limpia();if(!soy())return quienSoy(casa);const y=soy();
 const fichas=T=>`<div class="mz-t">${T.map(t=>`<div class="mz${EQ.indexOf(t.n)+1} eqp"><span><b>${t.n}</b><small>${t.j.map(n=>n==soy()?`${esc(n)} (tu)`:esc(n)).join(', ')}</small></span></div>`).join('')}</div>`;
 function equipos(aviso=''){limpia();if(!soy())return quienSoy(equipos);const T=fijos(),sin=G.j.filter(n=>!G.e?.[n]),S={n:Math.min(4,Math.max(2,T.length))};
   pinta(`${top_("Grup "+G.c)}<h1>${T.length>1?"Aquests són els equips":"Els equips"}</h1><p id="e" role="status"><b>${aviso}</b></p>${fichas(T)}${sin.length?`<p>Sense equip: ${y_(sin.map(esc))}.</p>`:''}
-   <button class="p" id="s" ${T.length<2?'disabled':''}>${T.length<2?"Falta un altre equip":"Ens agraden així"}</button><button id="ca">Canvia algú</button><button id="al">Barreja a l'atzar</button>
+   <button class="p" id="s" ${T.length<2?'disabled':''}>${T.length<2?"Falta un altre equip":"Juga amb aquests equips"}</button><button id="ca">Canvia algú</button><button id="al">Barreja a l'atzar</button>
    ${G.j.length>2?`<b>Quants equips?</b>${seg('n',[2,3,4].filter(n=>n<=G.j.length),S.n)}`:''}`,
-  {...X,'#s':()=>location.hash='elige','#al':()=>mezcla(),'#ca':()=>{limpia();pinta(`${top_("Equips")}<h1>A qui canviem?</h1><div class="ops">${G.j.map(n=>`<button data-n>${esc(n)}${G.e?.[n]?` <span class="mz-ch mz${G.e[n]}">${EQ[G.e[n]-1]}</span>`:" (sense equip)"}</button>`).join('')}</div>`,{'#x':()=>equipos(),'[data-n]':(b,i)=>mueve(G.j[i],equipos)})}});
+  {...X,'#s':abreJuego,'#al':()=>mezcla(),'#ca':()=>{limpia();pinta(`${top_("Equips")}<h1>A qui canviem?</h1><div class="ops">${G.j.map(n=>`<button data-n>${esc(n)}${G.e?.[n]?` <span class="mz-ch mz${G.e[n]}">${EQ[G.e[n]-1]}</span>`:" (sense equip)"}</button>`).join('')}</div>`,{'#x':()=>equipos(),'[data-n]':(b,i)=>mueve(G.j[i],equipos)})}});
   let oc;const mezcla=async()=>{if(oc)return;oc=1;$('#e').textContent="Barrejant…";const l=baraja(G.j).map((n,i)=>[n,i%S.n+1]);try{await Promise.all(l.map(([n,e])=>api(G.c,{tipo:'jugador',nombre:n,e})));G.e=Object.fromEntries(l);guardaG();equipos("Equips nous, repartits a l'atzar.")}catch{oc=0;if($('#e'))$('#e').textContent="No hi ha connexió. Torna-ho a provar."}};
   segs(S,()=>mezcla());refresca(equipos)}
 function mueve(n,sig){limpia();const yo=n==soy(),q=G.e?.[n]||0;
@@ -203,8 +197,8 @@ function marcador(){
   ${fijos().length>1?`<h2>Per equips</h2><div class="card">${Object.entries(ve).sort((a,b)=>b[1]-a[1]).map(([n,x])=>fila(n,x+(x==1?" victòria":" victòries"))+`<p style="font-size:16px">${fijos().find(t=>t.n==n).j.map(esc).join(', ')}</p>`).join('')}</div>`:''}
   <h2>Per persona</h2><div class="card">${r.length?r.map(([n,x])=>fila(esc(n),x+(x==1?" victòria":" victòries"))).join(''):"Encara no hi ha ningú al grup."}</div>
   ${G.h.length?`<h2>Estadístiques</h2><div class="card">${fila("Partides jugades",G.h.length)}${d&&d[1]?fila("La parella més compenetrada",`${esc(d[0])} (${d[1]})`):''}${cs.map(([k,x])=>fila(esc(k),`${x[0]} de ${x[1]} encerts`)).join('')}</div>
-  <h2>Últimes partides</h2><div class="card">${[...H].sort((a,b)=>b.t-a.t).slice(0,8).map(p=>{const m=Math.max(...p.equipos.map(e=>e.p));return fila(JUEGOS[p.juego]?.[0]||'',m>0?p.equipos.filter(e=>e.p==m).map(e=>esc(e.n)).join(', '):"Sense punts")}).join('')}</div>`:''}
-  <button class="p" id="ju">Tria un joc</button>`,{...X,'#ju':()=>location.hash='elige'})}
+  <h2>Últimes partides</h2><div class="card">${[...H].sort((a,b)=>b.t-a.t).slice(0,8).map(p=>{const m=Math.max(...p.equipos.map(e=>e.p));return fila(JUEGOS[p.juego]?.[0]||ANTIGUOS[p.juego]||'',m>0?p.equipos.filter(e=>e.p==m).map(e=>esc(e.n)).join(', '):"Sense punts")}).join('')}</div>`:''}
+  `,X)}
 // Apunta quién ha ganado en los juegos sin equipos
 const ANOTA=()=>G?.j.length?"<button id=\"an\">Apunta qui ha guanyat</button>":'';
 function anota(k,sig){limpia();pinta(`${top_(JUEGOS[k][0])}<h1>Qui ha guanyat?</h1><p>Pots marcar més d'una persona.</p><div class="ops seg" style="grid-template-columns:1fr 1fr">${G.j.map(n=>`<button data-n aria-pressed="false">${esc(n)}</button>`).join('')}</div><div class="mid"></div><button class="p" id="s">Desa</button>`,
@@ -337,119 +331,12 @@ function bomba(){
       if(Date.now()>prox){pita(500,.03,.08);prox=Date.now()+(r<8000?300:r<18000?600:1000)}})};
   pinta(`${top_('La bomba')}<div class="mid"><h1>La bomba</h1><ul><li>Poseu-vos en rotllana, o en l'ordre de la cua.</li><li>Surt un tema: digues alguna cosa que hi encaixi i passa el mòbil.</li><li>La bomba explota sense avisar. Qui la tingui perd una vida.</li></ul><p>Apugeu el volum per sentir el tic-tac.</p></div><button class="p" id="s">Encén la metxa</button>`,{...X,'#s':juega})}
 
-// ---- Duelo en directo: cada móvil calcula por qué pregunta va con la hora del servidor, sin que nadie dirija
-const SEG=20,PASO=26;let off=0,rtt=1e9,duN=0;
-async function dapi(b){
-  for(let i=0;;i++){try{const a=Date.now(),j=await red.pide('d',G.c,b&&{...b,v:3}),z=Date.now();if(z-a<=rtt+50){rtt=z-a;off=j.ahora-(a+z)/2}return j}
-    catch(e){if(i>4||(e.st&&e.st<429))throw e;await new Promise(o=>setTimeout(o,300+Math.random()*600*(i+1)))}}}
-// Palabra prohibida: 12 segundos para prepararse y 60 de juego por equipo
-const PRE=12,PT=72,turnos=s=>{const o=s.q[0][1].split(',').map(Number);return{o,N:o.length*(o.length==2?3:2)}},dura=s=>s.q[0][0]=='Tabú'?turnos(s).N*PT+6:s.q.length*PASO;
-const tablaS=P=>EQ.map((n,i)=>{const j=P.filter(x=>x.eq==i+1);return j.length&&{n,j:j.map(x=>x.n),p:j.reduce((a,x)=>a+x.p,0)}}).filter(Boolean).sort((a,b)=>b.p-a.p);
-const LIBRE="Sense equip",EQD=[LIBRE,...EQ];
-function tabla(P){const T=EQ.map((n,i)=>{const j=P.filter(x=>x.eq==i+1);return j.length&&{n,j:j.map(x=>x.n),p:Math.round(j.reduce((a,x)=>a+x.p,0)/j.length)}}).filter(Boolean);
-  return[...T,...P.filter(x=>!x.eq).map(x=>({n:x.n,j:[x.n],p:x.p}))].sort((a,b)=>b.p-a.p)}
-// Clasificación con barras, distancia a la cabeza y cambios de puesto
-const barras=(l,yo,ant={})=>{const m=Math.max(1,l[0]?.p||0);return l.map((e,i)=>{const d=e.n in ant?ant[e.n]-i:0;return`<div class="bf ${e.j.includes(yo)?'yo':''}"><div><span>${i+1}. ${esc(e.n)}${d?` <small class="${d>0?'sube':'baja'}">${d>0?'▲':'▼'}${Math.abs(d)}</small>`:''}</span><span>${i&&l[0].p>e.p?`<small>a ${l[0].p-e.p}</small>&ensp;`:''}<b>${e.p}</b></span></div><div class="bb"><i style="width:${Math.round(e.p/m*100)}%"></i></div></div>`}).join('')};
-const puestos=l=>Object.fromEntries(l.map((e,i)=>[e.n,i]));
-function fraseEq(T,yo){const i=T.findIndex(e=>e.j.includes(yo));if(i<0||T.length<2)return'';const y=T[i];
-  if(!i)return T[1].p==y.p?`El teu equip va empatat amb ${los(T[1].n)}.`:`El teu equip va al capdavant, amb ${puntos_(y.p-T[1].p)} d'avantatge.`;
-  return T[0].p==y.p?"El teu equip va empatat al capdavant.":`El teu equip va en posició ${i+1}.º, a ${puntos_(T[0].p-y.p)} ${del_(T[0].n)}.`}
-function frase(P,yo){const y=P.find(x=>x.n==yo);if(!y||P.length<2)return'';const o=P.filter(x=>x!=y).sort((a,b)=>b.p-a.p),mas=o.filter(x=>x.p>y.p),pos=mas.length+1;
-  if(pos==1)return o[0].p==y.p?`Vas al capdavant, empatant amb ${esc(o[0].n)}.`:`Vas al capdavant, amb ${y.p-o[0].p} punts d'avantatge sobre ${esc(o[0].n)}.`;
-  const x=mas[mas.length-1];return`Vas en posició ${pos} de ${P.length}, a ${x.p-y.p} de ${esc(x.n)}.`}
 // Confeti corto por encima de la pantalla: no bloquea ningún botón
 function confeti(n=40,seg=1.3){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;$('#conf')?.remove();const cv=document.createElement('canvas');cv.id='conf';document.body.append(cv);
   const W=cv.width=innerWidth,H=cv.height=innerHeight,c=cv.getContext('2d'),t0=performance.now(),col=['#d3122f','#ffffff','#0b5bd3','#0a8a3a','#ff94d2','#ff9d5c'];
   const p=[...Array(n)].map((_,i)=>({x:W*(i%2?.05:.95),y:H*.65,vx:(i%2?1:-1)*(80+Math.random()*W*.9),vy:-(H*.5+Math.random()*H*.75),g:H*1.5,a:Math.random()*6,w:7+Math.random()*7,c:col[i%col.length]}));let u=t0;
   const f=t=>{const d=Math.min(.05,(t-u)/1000),e=(t-t0)/1000;u=t;if(e>seg||!cv.isConnected)return cv.remove();c.clearRect(0,0,W,H);c.globalAlpha=Math.min(1,(seg-e)*3);
     for(const q of p){q.vy+=q.g*d;q.vx*=1-d;q.x+=q.vx*d;q.y+=q.vy*d;q.a+=d*8;c.save();c.translate(q.x,q.y);c.rotate(q.a);c.fillStyle=q.c;c.fillRect(-q.w/2,-q.w/4,q.w,q.w/2);c.restore()}requestAnimationFrame(f)};requestAnimationFrame(f)}
-const filas=(l,yo)=>l.map((e,i)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;${e.j.includes(yo)?'font-weight:900;text-decoration:underline':''}"><span>${i+1}. ${esc(e.n)}</span><span>${e.p}</span></div>`).join('');
-function duelo(tb){
-  const my=++duN,k_=tb?'tabuvivo':'duelo',tit=JUEGOS[k_][0],R_=REGLAS[tb?'tabuvivo':'duelo'],vivo=()=>my==duN&&location.hash=='#'+k_,manda_=()=>!G.a?.por||G.a.por==yo||!G.j.includes(G.a.por);
-  if(!G)return pinta(`${top_(tit)}<div class="mid"><h1>${tit}</h1>${lista_(R_)}<p>Per jugar amb diversos mòbils cal un grup.</p><p id="e" role="status"></p></div><button id="u">Uneix-me a un grup</button><button class="p" id="s">Crea un grup</button>`,{...X,'#s':creaGrupo,'#u':()=>location.hash='unirse'});
-  if(!soy())return quienSoy(()=>duelo(tb));
-  let yo=mem.get('yo'),eq=miEq()||1,viejo;
-  const mal=e=>{if(vivo()){const p=$('#e');if(p)p.textContent=e?.st==400?"Hi ha una versió nova. Tanca la pàgina i torna-la a obrir.":"Ara mateix no hi ha connexió. Torna-ho a provar."}};
-  // Se entra directamente en la sala con el nombre y el equipo de este móvil
-  const entra=async()=>{limpia();MENU=null;eq=miEq()||1;pinta(`${top_(tit)}<div class="mid cen"><h1>Entrant…</h1><p id="e" role="status"></p></div>`,X);
-    try{let d=await dapi({tipo:'entra',n:yo,eq,viejo});if(d.s.t0&&d.ahora>=+d.s.t0+(dura(d.s)-6)*1000)d=await dapi({tipo:'entra',n:yo,eq,viejo:d.s.id});if(vivo())d.s.t0?(mem.get('du')?.id==d.s.id&&mem.get('du').yo==yo?corre(d.s):enMarcha(d)):sala(d)}
-    catch(e){if(vivo()){mal(e);if($('h1'))$('h1').textContent="No s'hi ha pogut entrar";$('.mid')?.insertAdjacentHTML('afterend',"<button class=\"p\" id=\"o\">Torna-ho a provar</button>");if($('#o'))$('#o').onclick=entra}}};
-  function enMarcha(d){limpia();MENU=null;const m=manda_();pinta(`${top_(tit)}<div class="mid"><h1>Ja estan jugant</h1><p>Pots entrar ara i continuar des d'on van.</p><p id="e" role="status"></p></div><button class="p" id="s">Entra ara</button>${m?"<button id=\"nu\">Deixa-la i comença'n una altra</button>":''}`,
-    {...X,'#s':()=>corre(d.s),'#nu':async b=>{if(!confirm("S'acaba la partida a tots els mòbils. Segur?"))return;b.disabled=true;try{const n=await dapi({tipo:'entra',n:yo,eq,viejo:d.s.id});if(vivo())sala(n)}catch(e){b.disabled=false;mal(e)}}})}
-  function sala(d){
-    if(d.s?.t0)return corre(d.s);limpia();MENU={r:R_};const id=d.s.id;
-    // Empieza quien abrió el juego; si ya no está, quien entró primero
-    const jefe=P=>(P.find(x=>x.n==G.a?.por)||P[0])?.n,J=jefe(d.p),m=!J||J==yo,por=esc(J||'');
-    pinta(`${top_(tit)}<h1>${tit}</h1><p>${m?"Quan hi sigueu tots, toca «Comença».":`<b>Ja hi ets.</b> Espera que comenci ${por}.`}</p><div id="li"></div><p id="fa"></p>${m?"<button class=\"p\" id=\"s\">Comença</button>":''}<p id="e" role="status"></p><div class="card"><b>Com es juga</b>${lista_(R_)}</div>
-     <details><summary>Opcions</summary><div class="opc">${tb?'':edades()}<button id="ca">Canvia d'equip</button>${m?'':"<button id=\"s\">Començo jo la partida</button>"}</div></details>`,
-    {...X,'#ca':()=>mueve(yo,()=>{eq=miEq()||eq;entra()}),'#s':()=>{if(tb){const or=[1,2,3,4].filter(e=>Pl.some(x=>x.eq==e));return ya([...Array(15)].map(()=>['Tabú',baraja(or).join(','),IDIOMA,'-','-','-',0]))}
-        const usa=[...Array(11)].map(()=>{const q=sacaQ(),o=baraja(q.slice(2));return[q[0],q[1],...o,o.indexOf(q[2])]});
-        for(let i=0;i<4;i++){const q=saca('vf',VF);usa.push(["Cert o fals",q[0],"Cert","Fals",'-','-',q[1]?0:1])}ya(baraja(usa))}});
-    async function ya(q){const bs=[$('#s')];bs.forEach(b=>{b.disabled=true;b._ya=1});try{const d=await dapi({tipo:'empieza',id,q});if(vivo()&&d.s?.t0)corre(d.s)}catch(e){bs.forEach(b=>{b.disabled=false;b._ya=0});mal(e)}}
-    ponEdades();let Pl=d.p,antes=99;const ve=P=>{if(jefe(P)!=J&&!$('#s')?._ya)return sala({...d,p:P});Pl=P;if(P.length>antes)pita(880,.1);antes=P.length;const T=EQ.map((n,i)=>({n,j:P.filter(x=>x.eq==i+1).map(x=>x.n)})).filter(t=>t.j.length),h=fichas(T);if($('#li')._h!=h){$('#li')._h=h;$('#li').innerHTML=h}
-      const f=G.j.filter(n=>!P.some(x=>x.n==n));
-      // En el tabú una persona describe y otra adivina; quien no tiene móvil también cuenta
-      const solos=tb?T.filter(t=>new Set([...t.j,...G.j.filter(n=>EQ[G.e?.[n]-1]==t.n)]).size<2):[];
-      $('#fa').textContent=solos.length?`En aquest joc calen dues persones per equip, i en ${y_(solos.map(t=>los(t.n)))} només n'hi ha una. Canvieu els equips o trieu un altre joc.`:f.length?`Si tenen mòbil, falten per entrar: ${y_(f)}.`:"Ja hi sou tots.";
-      const b=$('#s'),no=T.length<2||solos.length;if(b&&!b._ya){b.disabled=no;if(m)b.textContent=T.length<2?"Falta un altre equip":solos.length?"Falta gent en un equip":"Comença"}};ve(d.p);
-    let ocupado;cada(1200,async()=>{if(ocupado)return;ocupado=1;try{const d=await dapi();if(!vivo()||!$('#li')||!$('#fa'))return;if(d.s?.id==id&&d.s.t0)corre(d.s);else if(d.s?.id==id){ve(d.p);$('#e').textContent=''}else entra()}catch(e){mal(e)}finally{ocupado=0}})}
-  // Empezar de cero abre una sala nueva; los demás móviles lo ven y entran solos
-  const cero=s=>({b:[["Comença de zero a tots els mòbils",async()=>{viejo=s.id;await entra()},"S'acaba la partida a tots els mòbils. Segur?"]]});
-  const otraSala=(d,s)=>{if(vivo()&&d.s&&d.s.id!=s.id&&!d.s.t0){pita(880,.12);entra();return 1}};
-  function corre(s){
-    if((s.q[0][0]=='Tabú')!=!!tb){viejo=s.id;return entra()}if(tb)return correTabu(s);limpia();MENU={r:REGLAS.duelo,...cero(s)};let ido;let M=mem.get('du');if(M?.id!=s.id||M.yo!=yo)M={id:s.id,yo,eq,p:0,ok:0,i:-1};eq=M.eq||eq;vigila();let visto='',ant={};const n=s.q.length;
-    // El servidor adelanta el reloj (t0) cuando ya han respondido todos
-    const reloj=d=>{if(d.s?.id==s.id&&d.s.t0)s.t0=Math.min(s.t0,d.s.t0);else if(!ido)ido=otraSala(d,s)};
-    const punto=()=>dapi({tipo:'punto',id:s.id,n:yo,eq,p:M.p,ok:M.ok,i:M.i+1}).then(reloj).catch(()=>{});
-    const rank=(ms,cb)=>setTimeout(async()=>{try{const d=await dapi();reloj(d);if(vivo()&&d.s?.id==s.id)cb(d.p)}catch{if($('#rk'))$('#rk').textContent="Sense connexió. Els teus punts s'enviaran amb la resposta següent."}},ms+Math.random()*700);
-    const paso=()=>{const el=(Date.now()+off-s.t0)/1000,i=Math.floor(el/PASO),r=el-i*PASO,f=el<0?'c':i>=n?'f':r<SEG?'q':'r',k=f+(f=='c'||f=='f'?'':i);
-      if(f=='c'&&$('#cu'))$('#cu').textContent=Math.ceil(-el);
-      if(f=='q'&&$('.bar div'))$('.bar div').style.transform=`scaleX(${Math.max(0,1-r/SEG)})`;
-      if(k==visto)return;visto=k;
-      if(f=='c')return pinta(`${top_(tit)}<div class="mid cen"><h1>Preparats!</h1><div class="big" id="cu" style="font-size:110px">${Math.ceil(-el)}</div><p>Jugues amb ${los(EQ[eq-1])}.</p></div>`,X);
-      if(f=='f'){limpia();if(M.i>=0)punto();return acaba()}
-      const q=s.q[i],bien=q[6],ops=q.slice(2,6).filter(o=>o!='-'),cab=`${top_('',`${i+1} de ${n}<br>Tu: ${puntos_(M.p)}`)}`;
-      if(f=='q'){/^(Verdadero|Cert) o fals/.test(q[0])?visto_('vf',q[1]):visto_('tri2',q[1]);pinta(`${cab}<div class="bar"><div></div></div><p>${esc(q[0])}</p><div class="mid"><div class="big" style="font-size:clamp(24px,7vw,34px)">${esc(q[1])}</div></div><div class="ops">${ops.map(o=>`<button data-o>${esc(o)}</button>`).join('')}</div><p id="e" role="status">&nbsp;</p>`,
-        {...X,'[data-o]':(b,j)=>{const t=(Date.now()+off-s.t0)/1000-i*PASO;if(M.i>=i||t>SEG)return;const ok=j==bien,g=ok?80+Math.round(20*(1-t/SEG)):0;M={...M,i,sel:j,g,p:M.p+g,ok:M.ok+ok};mem.set('du',M);marca();punto()}});
-        const marca=()=>{$$('[data-o]').forEach((o,x)=>{o.disabled=true;if(x==M.sel){o.style.background='var(--ink)';o.style.color='#fff'}});$('#e').textContent="Resposta enviada. A esperar els altres."};if(M.i==i)marca();return}
-      const mia=M.i==i,ac=mia&&M.sel==bien;if(ac)confeti(26,1);if(mia)pita(ac?1040:200,.2);else{M={...M,i,sel:-1,g:0};mem.set('du',M);punto()}
-      pinta(`${cab}<div class="mid"><h1>${ac?`Molt bé! +${M.g}`:mia?"Error!":"Temps!"}</h1><p>La resposta és</p><div class="big">${esc(ops[bien])}</div><div class="card" id="rk">Comptant punts…</div><p id="fr"></p></div>`,X);
-      rank(1000,P=>{if(visto!=k||!$('#rk'))return;const T=tabla(P);$('#rk').innerHTML=barras(T.slice(0,5),yo,ant);$('#fr').innerHTML=`<b>${fraseEq(T,yo)}</b>`;ant=puestos(T)})};
-    let oc;cada(1200,async()=>{if(oc||visto[0]!='q')return;oc=1;try{const v=visto,d=await dapi();reloj(d);if(v==visto&&$('#e')&&d.s?.id==s.id){const i=+v.slice(1);$('#e').textContent=`${M.i==i?"Resposta enviada. ":''}Han respost ${d.p.filter(x=>x.i>i).length} de ${d.p.length}.`}}catch{}finally{oc=0}});cada(150,paso);paso()}
-  // Palabra prohibida: un equipo juega y los demás ven la carta en su móvil para vigilar
-  function correTabu(s){
-    limpia();MENU={r:REGLAS.tabuvivo,...cero(s)};let ido;const{o,N}=turnos(s),len=s.q[0][2]=='ca'?'ca':'es';let mazo=baraja(TABU,azar(s.id));if(len!=IDIOMA)tabuEn(len).then(t=>{mazo=baraja(t,azar(s.id));visto='';act()}).catch(()=>{});let M=mem.get('du');if(M?.id!=s.id||M.yo!=yo)M={id:s.id,yo,eq,p:0,t:-1,n:0};eq=M.eq||eq;vigila();mem.set('du',M);
-    let P=[],visto='',env,suc,oc,nv=-1;const T=k=>o[k%o.length],carta=(k,n)=>mazo[(k*11+n)%mazo.length],lee=d=>{if(vivo()&&d.s?.id==s.id){P=d.p;act()}else if(!ido)ido=otraSala(d,s)};let act=()=>{};
-    const quien=k=>P.find(x=>x.eq==T(k)&&x.i==k+1);
-    async function manda(k){mem.set('du',M);if(env){suc=1;return}env=1;do{suc=0;try{lee(await dapi({tipo:'punto',id:s.id,n:yo,eq,p:M.p,ok:Math.min(99,M.n),i:k+1}))}catch{}}while(suc);env=0}
-    const pide=k=>{const q=quien(k);if(q&&q.n!=yo)return;M.t=k;M.n=0;M.p0=M.p;manda(k)};
-    const dibuja=(c,q)=>`<div class="big">${c[0]}</div><div class="card"><b>${q}</b><h2 style="line-height:1.35;font-size:24px">${c.slice(1).join('<br>')}</h2></div>`;
-    const tab=()=>{const l=tablaS(P);return l.length?barras(l,yo):''};
-    const paso=()=>{const el=(Date.now()+off-s.t0)/1000,k=Math.floor(el/PT),r=el-k*PT,f=el<0?'c':k>=N?'f':r<PRE?'a':'q',v=f+k,E=f=='c'?T(0):T(k),mio=E==eq;
-      if($('#cu'))$('#cu').textContent=Math.ceil(f=='c'?-el:PRE-r);if(f=='q'&&$('.bar div'))$('.bar div').style.transform=`scaleX(${Math.max(0,(PT-r)/60)})`;
-      if(f=='q'){const q=Math.ceil(PT-r);if(q!=nv){nv=q;if(q<=5&&q>0)pita(660,.04)}}
-      // Han tocado dos a la vez: describe el primero de la lista, que es la misma en todos los móviles
-      if(k>=0&&M.t==k&&k<N&&P.some(x=>x.n==yo&&x.i==k+1)&&quien(k).n!=yo){M.t=-1;M.n=0;M.p=M.p0||0;manda(k);pita(300,.2)}
-      const clave=v+(M.t==k);if(clave==visto)return;const nuevo=visto.slice(0,v.length)!=v;visto=clave;act=()=>{};
-      if(f=='f'){limpia();if(M.t>=0)manda(N-1);return acaba()}
-      if(f=='c')return pinta(`${top_(tit)}<div class="mid cen"><h1>Preparats!</h1><p>Ordre: ${o.map(e=>EQ[e-1]).join(', ')}. ${N/o.length} torns per equip.</p><div class="big" id="cu" style="font-size:90px"></div></div>`,X);
-      const cab=top_('',`Torn ${k+1} de ${N}`);
-      if(f=='a'){if(nuevo)pita(mio?990:440,.25);
-        pinta(`${cab}<div class="mid cen"><h1>${mio?"Us toca!":`Torn de ${EQ[E-1]}`}</h1><p>${M.t==k?"Descrius tu. Que el teu equip no vegi la pantalla.":mio?"Una persona descriu amb el seu mòbil. La resta endevina.":"Us sortirà la carta: vigileu que no diguin les prohibides."}</p><div class="big" id="cu" style="font-size:80px"></div><div class="card" id="rk"></div></div>${mio&&M.t!=k?"<button class=\"p\" id=\"yo\">Descric jo</button>":''}`,{...X,'#yo':()=>pide(k)});
-        act=()=>{if($('#rk'))$('#rk').innerHTML=tab()||"Tot a zero.";const q=quien(k),b=$('#yo');if(b&&q&&q.n!=yo){b.disabled=true;b.textContent=`Descriu ${q.n}`}};return act()}
-      if(M.t==k){const va=()=>{$('#c').innerHTML=dibuja(carta(k,M.n),"Prohibit dir");$('#n').textContent=`${EQ[E-1]}: ${tablaS(P.map(x=>x.n==yo?{...x,p:M.p}:x)).find(t=>t.n==EQ[E-1])?.p??M.p}`};
-        pinta(`${top_('','<span id="n"></span>')}<div class="bar"><div></div></div><div class="mid cen" id="c"></div><div class="row"><button id="no">Passa</button><button class="p" id="si">Encert!</button></div>`,{...X,'#si':()=>{M.p++;M.n++;pita(1040,.1);manda(k);va()},'#no':()=>{M.n++;manda(k);va()}});return va()}
-      let an;pinta(`${cab}<div class="bar"><div></div></div><h2 class="cen">${mio?"Endevineu!":`Juguen: ${EQ[E-1]}`}</h2><div class="mid cen" id="c"></div><div class="card" id="rk"></div>${mio?"<button class=\"p\" id=\"yo\">Descric jo</button>":''}`,{...X,'#yo':()=>pide(k)});
-      act=()=>{if(!$('#rk'))return;const q=quien(k);$('#rk').innerHTML=tab();if($('#yo'))$('#yo').hidden=!!q;if(q&&an!=null&&q.p>an)pita(880,.08);an=q?.p;
-        $('#c').innerHTML=mio?(q?`<div class="big">Descriu ${esc(q.n)}</div><p>No mireu els mòbils dels altres equips.</p>`:"<p>Qui descriu?</p>"):q?dibuja(carta(k,q.ok),"No poden dir"):"<p>Estan triant qui descriu.</p>"};act()};
-    cada(1000,async()=>{if(oc||env)return;oc=1;try{lee(await dapi())}catch{}finally{oc=0}});cada(150,paso);paso()}
-  function acaba(){let fies;MENU=null;const id=mem.get('du')?.id;
-    pinta(`${top_(tit)}<div class="mid"><h1 id="g">Comptant punts…</h1><h2>Classificació</h2><div class="card" id="rk"></div><div id="ind"></div></div><button class="p" id="s">Torna a jugar</button><button id="ot">Tria un altre joc</button><button id="mk">Mira el marcador</button>`,{...X,'#mk':()=>{guarda();location.hash='marcador'},'#ot':()=>{guarda();location.hash='elige'},'#s':()=>{guarda();viejo=id;entra()}});let UT,gu;const guarda=()=>{if(gu||!UT)return;gu=1;apunta(tb?'tabu':'duelo',UT.slice(0,20).map(e=>({n:e.n,j:e.j,p:Math.min(999,tb?e.p:Math.round(e.p/2))})),{},id)};
-    const mira=(ult)=>setTimeout(async()=>{try{const d=await dapi();if(!vivo()||!$('#rk')||!$('#g'))return;if(d.s?.id!=id){guarda();return entra()}const T=UT=(tb?tablaS:tabla)(d.p),m=T[0]?.p||0,g=T.filter(e=>e.p==m);
-        $('#g').textContent=m?(g.length>1?"Empat!":`Guanyen: ${g[0].n}!`):"Ningú no ha puntuat";$('#rk').innerHTML=(g.length==1&&T[1]?`<p><b>Per ${puntos_(m-T[1].p)} de diferència amb ${esc(T[1].n)}.</b></p>`:'')+barras(T,yo);if(m&&!fies){fies=1;confeti(110,2.4);[660,880,1100].forEach((f,x)=>setTimeout(()=>vivo()&&pita(f,.18),x*170))}
-        if(!tb&&d.p.some(x=>x.eq))$('#ind').innerHTML=`<h2>Per persona</h2><p>${frase(d.p,yo).replace('Vas',"Has quedat")}</p><div class="card">${barras(d.p.map(x=>({n:x.n,j:[x.n],p:x.p})).sort((a,b)=>b.p-a.p),yo)}</div>`;
-        if(ult)guarda();mira(1)}catch{if($('#g'))$('#g').textContent="Sense connexió"}},ult?2000:1500+Math.random()*800);mira(0)}
-  entra()}
 
 // Impostor: el código (3 letras + jugadores + impostores) decide el reparto, así que cada móvil lo calcula solo, sin servidor
 function azar(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -485,7 +372,7 @@ function ruta(){limpia();MENU=null;$('dialog')?.remove();const[k,a]=location.has
   if(!j&&location.hash)history.replaceState(null,'',location.pathname);
   if(guardia!=location.hash)guardia=0;const v=location.hash.slice(1),con=pase==v;pase=0;
   // A un juego de varios móviles se llega eligiéndolo o si el grupo está jugando, no con «Atrás»
-  if(j&&G&&v in VIVOS&&!con){despierta();pinta(`${top_(VIVOS[v][0])}<div class="mid cen"><h1>Entrant…</h1></div>`,X);
+  if(j&&G&&v in VIVOS&&!con){despierta();pinta(`${top_('La partida')}<div class="mid cen"><h1>Entrant…</h1></div>`,X);
     return void trae().then(async()=>G.a?.k==v&&await viva(v)).catch(()=>1).then(ok=>{if(location.hash.slice(1)!=v||pase)return;if(ok)j[2](a);else{history.replaceState(null,'',location.pathname);inicio()}})}
   if(j){despierta();j[2](a)}else inicio()}
 addEventListener('hashchange',ruta);ruta();envia();if(G)trae().catch(()=>{});
