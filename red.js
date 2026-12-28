@@ -12,7 +12,7 @@ const red=(()=>{let lat,sin,ws,cod,listo,hay=null,n=0,falla=0,cita;const esp=new
     if(falla>1&&Date.now()<cita)return Promise.reject(err());
     return listo=new Promise((ok,no)=>{let w;try{w=new WebSocket(BASE.replace('http','ws')+'/ws/'+c)}catch{return no(err())}ws=w;const k=setTimeout(()=>w.close(),5000);
       w.onmessage=e=>{clearTimeout(sin);if(e.data=='pong')return;const x=JSON.parse(e.data);if(x.r)esp.get(x.r)?.(x);else mete(x)};
-      w.onclose=()=>{clearTimeout(k);if(ws!=w)return;if(!hay){falla++;cita=Date.now()+Math.min(60000,4000*2**falla)}cae();no(err())};
+      w.onclose=()=>{clearTimeout(k);if(ws!=w)return no(err());if(!hay){falla++;cita=Date.now()+Math.min(60000,4000*2**falla)}cae();no(err())};
       w.onopen=async()=>{clearTimeout(k);try{await manda('hora');const j=await manda('todo');if(ws!=w)return;hay={g:copia(j.g),d:copia(j.d),m:copia(j.m)};falla=0;lat=setInterval(()=>{if(document.hidden)return;clearTimeout(sin);sin=setTimeout(()=>ws==w&&cae(),7000);try{w.send('ping')}catch{cae()}},20000);ok()}catch(e){if(e.st==404&&ws==w){hay={no:1};return ok()}no(e)}}})}
   async function http(t,c,b){const r=await fetch(`${BASE}/${t}/${c}`,{...(b?{method:'POST',headers:{'content-type':'application/json'},body:copia(b)}:{}),signal:AbortSignal.timeout?.(8000)}),j=await r.json();if(!r.ok)throw Object.assign(err(r.status),{message:j.error});return j}
   // Sin WebSocket se pregunta como mucho cada 3 segundos

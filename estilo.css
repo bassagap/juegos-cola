@@ -118,3 +118,4 @@ dialog.menu[open]{display:grid;gap:12px}dialog.menu::backdrop{background:#231942
 details{border:2.5px solid var(--ink);border-radius:12px;background:#fff}summary{padding:14px 18px;font-weight:700;cursor:pointer;min-height:54px}.opc{display:grid;gap:10px;padding:0 16px 16px}
 .ops .mz-ch{float:right}#ad{display:grid;gap:8px}
 .top span:nth-child(2):not(:last-child){text-align:center}.opl{display:grid;gap:10px}.opl:empty{display:none}
+body:has(.mz-net:not([hidden])) #app{padding-bottom:64px}

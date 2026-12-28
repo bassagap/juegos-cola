@@ -83,7 +83,7 @@ function mezclaViva(solo){
     P(`${top_(tit)}<div class="mid cen"><p>${chip(eq)}</p><h1>${e?otro?`Juegas con el móvil de ${otro}`:'Tu equipo ya tiene móvil':'Entráis en la siguiente'}</h1><p>${e?'Va un móvil por equipo. Poneos juntos y mirad los dos la misma pantalla.':'Ya están jugando sin tu equipo. Esta pantalla cambiará sola cuando empiece otra partida.'}</p></div>${e?'<button id="yo">Usar mi móvil en su lugar</button>':''}<div id="lb" class="opl"></div><p id="e" role="status"></p>`,
       {'#yo':()=>coge(eq)});const des=Date.now();
     const coge=async x=>{txt('#e','Entrando…');try{const r=await toma(await mzIns(),x);if(vivo())r?entra(r,x):abre()}catch{txt('#e','No hay conexión. Vuelve a intentarlo.')}};
-    let p;cada(1500,async()=>{if(p)return;p=1;try{const r=await mzApi();if(!vivo()||!$('.mid'))return;const m=r.e.find(x=>x.eq==eq);if(r.s?.id!=id||acabada(r)&&!r.s.t0||e&&!(m&&ojo(m))||miEq()!=eq)return abre();
+    let p;cada(1500,async()=>{if(p)return;p=1;try{const r=await mzApi();if(!vivo()||!$('.mid'))return;const m=r.e.find(x=>x.eq==eq);if(r.s?.id==id&&e&&r.s.t0&&r.s.plan&&mzAhora()-r.s.t0>mzTotal(r.s.plan)*1000+3000)return corre(r,eq,1);if(r.s?.id!=id||acabada(r)&&!r.s.t0||e&&!(m&&ojo(m))||miEq()!=eq)return abre();
       // Solo si pasa un rato y ese equipo sigue sin móvil
       const l=Date.now()-des>9000?libres(r):[],k=l.join();if($('#lb')&&$('#lb')._k!=k){$('#lb')._k=k;$('#lb').innerHTML=l.map(x=>`<button data-l="${x}">Llevar yo a ${los(mzEq(x))}, que no tienen móvil</button>`).join('');$$('[data-l]').forEach(b=>b.onclick=()=>coge(+b.dataset.l))}}catch{mal()}finally{p=0}})}
 
@@ -121,18 +121,19 @@ function mezclaViva(solo){
         if(r.s?.id!=id||(r.e.find(e=>e.eq==eq)||{tel}).tel!=tel)return abre();
         if(r.s.t0)return r.s.plan.eqs.includes(eq)?corre(r,eq):abre();ult=r;ve()}catch{t=0;mal()}finally{oc=0}})}
 
-  function corre(d0,eq){
+  // Con «mira», este móvil solo enseña el resultado: el equipo lo lleva otro
+  function corre(d0,eq,mira){
     limpia();const id0=d0.s.id;MENU={r:REGLAS[solo?'dibujavivo':'mixvivo'],b:[['Empezar de cero en todos los móviles',()=>otra(id0),'Se acaba la partida en todos los móviles. ¿Seguro?']]};
     const otra=async v=>{limpia();MENU=null;P(`${top_(tit)}<div class="mid cen"><h1>Abriendo otra sala…</h1></div>`);try{const r=await mzIns({tipo:'entra',eq,tel,n:0,d:{h:Math.round(mzAhora()),m:solo||'mix',y:mem.get('yo')},viejo:v});if(!vivo())return;viejo=v;const m=r.e.find(e=>e.eq==eq);m?.tel==tel&&!r.s.t0?sala(r,eq):abre()}catch{if(vivo())abre()}};
-    let yendo,guardado;const L=d0.s.plan,id=d0.s.id,D={},ns={},nT=L.p.length;let t0=d0.s.t0,sucio=true,ocupado,ultP=0,ultN=0,espera=0,fallos=0,cortado,visto='',act=()=>{},tic=()=>{},cambio=true,fresco=0,nueva;
+    let yendo,guardado;const L=d0.s.plan,id=d0.s.id,D={},ns={},nT=L.p.length;let t0=d0.s.t0,sucio=!mira,ocupado,ultP=0,ultN=0,espera=0,fallos=0,cortado,visto='',act=()=>{},tic=()=>{},cambio=true,fresco=0,nueva;
     if(!L.eqs.includes(eq))return abre();
     const g=mem.get('mz');ns[eq]=0;D[eq]={a:{}};if(g?.id==id&&g.eq==eq){ns[eq]=g.n;D[eq]=g.d}
     const Y=D[eq];Y.a=Y.a||{};
     const mio=i=>Y.a[i]=Y.a[i]||{};
     const guarda=()=>{sucio=true;cambio=true;espera=Math.min(espera,Date.now());mem.set('mz',{id,eq,n:ns[eq],d:Y})};
-    const mete=d=>{if(d.s?.id!=id){if(d.s){nueva=d.s.id;if(!d.s.t0&&!yendo&&(mzFase(L,el()).f!='f'||guardado)){yendo=1;pita(880,.12);otra(id)}}return}
+    const mete=d=>{if(d.s?.id!=id){if(d.s){nueva=d.s.id;if(!d.s.t0&&!yendo&&(mzFase(L,el()).f!='f'||guardado)){yendo=1;pita(880,.12);if(mira)setTimeout(()=>vivo()&&abre(),2500);else otra(id)}}return}
       if(d.s.t0&&d.s.t0<t0)t0=d.s.t0;
-      for(const e of d.e){if(e.eq==eq){if(e.n>ns[eq]){if(e.tel!=tel)return fueraYa();ns[eq]=e.n;Object.keys(Y).forEach(k=>delete Y[k]);Object.assign(Y,e.d);Y.a=Y.a||{};visto='';cambio=true}}
+      for(const e of d.e){if(e.eq==eq){if(e.n>ns[eq]){if(e.tel!=tel&&!mira&&mzFase(L,el()).f!='f')return fueraYa();ns[eq]=e.n;Object.keys(Y).forEach(k=>delete Y[k]);Object.assign(Y,e.d);Y.a=Y.a||{};visto='';cambio=true}}
         else if(e.n>(ns[e.eq]??-1)){ns[e.eq]=e.n;D[e.eq]=e.d||{};cambio=true}}};
     const fueraYa=()=>{abre()};
     const vive=e=>e==eq||mzAhora()-(D[e]?.h||0)<9000;
@@ -143,7 +144,7 @@ function mezclaViva(solo){
     async function ciclo(){const a=Date.now(),F=mzFase(L,el()),k=L.p[F.i]?.k,rap=F.f=='j'&&k!='q';
       if(ocupado||a<espera)return;const paso=F.f=='f'&&F.r>12?3000:rap?600:900;
       if(!(sucio&&a-ultP>(k=='d'&&L.p[F.i]?.eq==eq?450:80))&&a-ultP<paso)return;
-      ocupado=1;let env=sucio||(a-ultN>3000&&F.f!='f');
+      ocupado=1;let env=!mira&&(sucio||(a-ultN>3000&&F.f!='f'));
       try{let r;if(env){sucio=false;ns[eq]=Math.max(ns[eq]+1,Math.round(mzAhora()));Y.h=Math.round(mzAhora());Y.y=mem.get('yo');Y.m=solo||'mix';ultN=a;const n=ns[eq];r=await mzApi({tipo:'doc',id,eq,tel,n,d:Y})}else r=await mzApi();
         if(!vivo())return;fallos=0;if($('#net'))$('#net').hidden=true;if(F.f=='f'&&F.r>2.5&&!sucio)fresco=1;mete(r)}
       catch{if(env)sucio=true;fallos++;espera=Date.now()+300+Math.random()*700*Math.min(fallos,5);if(fallos>2)mal()}finally{ocupado=0;ultP=Date.now()}}
@@ -213,7 +214,7 @@ function mezclaViva(solo){
         cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===pid){pid=null;guarda()}};pintaTrazos(cv,S());
         act=()=>{suena();const k=mio(i).k||0,g=L.eqs.filter(e=>e!=eq).map(e=>[e,mzAcierta(p,mzDoc(D,e,i),k)]).filter(x=>x[1]).sort((a,b)=>a[1][0]-b[1][0]||a[0]-b[0])[0];if(g&&t()!=null)pasa(g[0],g[1][0]);
           const q=p.w[mio(i).k||0];txt('#pal',q||'¡Todas!');if(q)visto_('dibuja',q);htm('#w',intentos(i)||ultima(i)||'Aquí veréis lo que escriben los demás.')};return}
-      P(`${cab(i)}${bar}<form class="mz-in" id="fo"><input id="in" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="¿Qué es?" aria-label="¿Qué es el dibujo?"><button class="p" id="en">Enviar</button></form><p id="ya" hidden></p><canvas class="mz-cv" aria-label="Dibujo en directo"></canvas><div class="mz-w" id="w"></div><p class="mz-no">Dibuja: ${chip(p.eq)}</p>`);
+      P(`${cab(i)}${bar}<form class="mz-in" id="fo"><input id="in" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="¿Qué es?" aria-label="¿Qué es el dibujo?"><button class="p" id="en">Enviar</button></form><p id="ya" hidden></p><canvas class="mz-cv" aria-label="Dibujo en directo"></canvas><div class="mz-w" id="w"></div><p class="mz-no">Dibuja el equipo ${chip(p.eq)}</p>`);
       const cv=$('.mz-cv'),inp=$('#in');let vis=0,ya,ka=0;
       inp.onfocus=()=>{document.body.classList.add('mz-tec');setTimeout(()=>scrollTo(0,0),60)};inp.onblur=()=>document.body.classList.remove('mz-tec');
       $('#en').onpointerdown=e=>e.preventDefault(); // el teclado no se cierra al enviar
@@ -260,7 +261,7 @@ function mezclaViva(solo){
         if(p.k=='t'||p.k=='m'){const n=mzDoc(D,p.eq,i).h||0;x=`<p>${chip(p.eq)} ${n} ${n==1?'acierto':'aciertos'}</p>`};
         const n=h+x+tablaP(i,1);htm('#c',n)}}
 
-    function fin(){MENU=null;P(`${top_(tit)}<div class="mid" id="c"><h1 class="cen">Contando puntos…</h1></div><button class="p" id="s">Jugar otra vez</button><button id="ot">Elegir otro juego</button><button id="mk">Ver el marcador</button>`,
+    function fin(){MENU=null;enPartida=0;P(`${top_(tit)}<div class="mid" id="c"><h1 class="cen">Contando puntos…</h1></div><button class="p" id="s">Jugar otra vez</button><button id="ot">Elegir otro juego</button><button id="mk">Ver el marcador</button>`,
         {'#mk':()=>location.hash='marcador','#ot':()=>location.hash='elige','#s':async b=>{b.disabled=true;yendo=1;txt('#s','Entrando…');try{const r=await mzIns({tipo:'entra',eq,tel,n:0,d:{h:Math.round(mzAhora()),m:solo||'mix',y:mem.get('yo')},viejo:id});if(!vivo())return;viejo=id;const m=r.e.find(e=>e.eq==eq);m?.tel==tel&&!r.s.t0?sala(r,eq):abre()}catch{yendo=0;b.disabled=false;txt('#s','Jugar otra vez');mal()}}});let ya;
       // Se espera a tener los últimos documentos de todos antes de dar el ganador y guardarlo
       act=()=>{if(!fresco)return;const R=puntos(nT-1),m=Math.max(...Object.values(R.tot)),g=L.eqs.filter(e=>R.tot[e]==m);
@@ -269,5 +270,5 @@ function mezclaViva(solo){
         if(!ya){ya=1;guardado=1;if(m)confeti(110,2.4);[660,880,1100].forEach((f,k)=>setTimeout(()=>vivo()&&pita(f,.18),k*170));
           if(!G.h?.some(h=>h.id==id)&&!pend.some(x=>x[1].id==id)&&el()-mzTotal(L)<3600)apunta(L.m||'mix',L.eqs.map(e=>({n:mzEq(e),j:L.j?.[e]||[],p:Math.max(0,Math.min(999,R.tot[e]))})),{},id)}};
       tic=()=>{if(fresco&&!ya)act();}}
-    cada(80,paso);cada(120,ciclo);paso()}
+    if(!mira)vigila();cada(80,paso);cada(120,ciclo);paso()}
   abre()}

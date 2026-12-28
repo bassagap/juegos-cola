@@ -1,5 +1,5 @@
 // Primero la red, para tener siempre la última versión; si tarda o no hay cobertura, lo guardado
-const C='cola-12',F=['./','index.html','app.js','red.js','mezcla.js','mezcla.css','datos.js','qrcode.js','iconos.js','estilo.css','qr.svg','icono.svg','icono.png','manifest.json'];
+const C='cola-13',F=['./','index.html','app.js','red.js','mezcla.js','mezcla.css','datos.js','qrcode.js','iconos.js','estilo.css','qr.svg','icono.svg','icono.png','manifest.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))))});
 // Si sustituye a una versión anterior, recarga las páginas abiertas para que nadie juegue con la antigua
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const k=(await caches.keys()).filter(x=>x!=C&&x.startsWith('cola-'));await Promise.all(k.map(x=>caches.delete(x)));await clients.claim();
