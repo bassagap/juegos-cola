@@ -70,7 +70,7 @@ const xViva=(d,s=90)=>!!d.s?.t0&&!!d.s.plan&&paAhora()-d.s.t0<paTotal(d.s.plan)*
 
 function jugar(){
   const my=++paN,vivo=()=>my==paN&&location.hash=='#jugar',tel=paTel(),tit='La partida';
-  const P=(h,a={})=>{pinta(h+"<p id=\"net\" class=\"mz-net\" role=\"status\" hidden>Sense connexió. Tornant-ho a provar…</p>",{...X,...a});document.body.classList.remove('mz-tec')};
+  const P=(h,a={})=>{pinta(h+"<p id=\"net\" class=\"mz-net\" role=\"status\" hidden>Sense connexió. Els teus punts no es perden.</p>",{...X,...a});document.body.classList.remove('mz-tec')};
   const mal=()=>{if(vivo()&&$('#net'))$('#net').hidden=false};
   const txt=(q,t)=>{const e=$(q);if(e&&e.textContent!=t)e.textContent=t},htm=(q,h)=>{const e=$(q);if(e&&e._h!=h){e._h=h;e.innerHTML=h;return 1}};
   const chip=(e,n)=>`<span class="mz-ch mz${e}">${n?esc(n):EQ[e-1]}</span>`;
@@ -108,13 +108,13 @@ function jugar(){
     let u=Date.now(),fa=0;cada(700,async()=>{if(oc||yendo)return;oc=1;try{const la=Date.now()-u>4000;if(la)u=Date.now();const r=await xApi(la?{tipo:'doc',id,n:yo,eq:miEq()||1,tel}:null);if(!vivo()||!$('#li')||yendo)return;fa=0;$('#net').hidden=true;
         if(r.s?.id!=id)return abre();if(r.e[kyo]?.tel!=tel)return otroMovil(r);if(r.s.t0)return corre(r);ult=r;ve()}catch{if(++fa>2)mal()}finally{oc=0}})}
 
-  function otroMovil(){limpia();MENU=null;P(`${top_(tit)}<div class="mid"><h1>${esc(yo)} juga amb un altre mòbil</h1><p>Si aquest mòbil no és teu, surt del grup i torna a entrar amb el teu nom.</p></div><button class="p" id="s">Continua amb aquest mòbil</button>`,{'#s':()=>abre()})}
+  function otroMovil(){limpia();MENU=null;P(`${top_(tit)}<div class="mid"><h1>${esc(yo)} juga amb un altre mòbil</h1><p>Només pot jugar un mòbil amb cada nom. Si et dius d'una altra manera, surt del grup i entra amb el teu nom.</p></div><button class="p" id="s">Juga amb aquest mòbil</button>`,{'#s':()=>abre()})}
 
   function corre(d0){
     limpia();const L=d0.s.plan,id=d0.s.id,D={},nT=L.p.length;let t0=d0.s.t0,visto='',act=()=>{},tic=()=>{},cambio=true,ocupado,ultP=0,ultN=0,espera=0,fallos=0,cortado,guardado,fresco=0,yendo,yaZ=false;
     const eq=miEq()||d0.e[kyo]?.eq||1;if(!L.eqs.includes(eq)){MENU=null;P(`${top_(tit)}<div class="mid"><h1>Ja estan jugant</h1><p>El teu equip no és en aquesta partida. Canvia a un dels que juguen o espera la següent.</p></div><button class="p" id="ca">Canvia d'equip</button>`,{'#ca':()=>mueve(yo,()=>abre())});
       let o;return void cada(2000,async()=>{if(o)return;o=1;try{const r=await xApi();if(vivo()&&$('#ca')&&$('.mid h1')&&(r.s?.id!=id||!xViva(r)))abre()}catch{}finally{o=0}})}
-    MENU={r:REGLAS.jugar,b:[["Salta aquesta ronda",()=>salta()],["Comença de zero a tots els mòbils",()=>otra(id),"S'acaba la partida a tots els mòbils. Segur?"]]};
+    MENU={r:REGLAS.jugar,b:[["Salta aquesta ronda per a tothom",()=>salta()],["Comença de zero a tots els mòbils",()=>otra(id),"S'acaba la partida a tots els mòbils. Segur?"]]};
     const m0=mem.get('px'),Y=D[kyo]={n:yo,eq,tel,h:paAhora(),a:m0?.id==id&&m0.k==kyo?m0.a:{}},suc=new Set(Object.keys(Y.a));
     const mio=i=>Y.a[i]=Y.a[i]||{e:eq};
     const guarda=i=>{suc.add(String(i));cambio=true;espera=0;mem.set('px',{id,k:kyo,a:Y.a})};
@@ -159,24 +159,24 @@ function jugar(){
     const nb=L.p[nT-1].b,cab=(i,x='')=>top_('',`Ronda ${L.p[i].b} de ${nb}${x?'<br>'+x:''}`),bar='<div class="bar"><div></div></div>',mis=()=>`${EQ[eq-1]}: ${puntos(paFase(L,el()).i-1).tot[eq]}`;
     const t=()=>{const F=paFase(L,el());return F.f=='j'?Math.round(F.r*1000):null};
     const vivos=(f,l=L.eqs)=>`<div class="mz-v ${l.length>3?'cuatro':''}">${l.map(e=>{const[x,on]=f(e);return`<div class="mz${e} ${on?'':'off'} ${e==eq?'yo':''}">${EQ[e-1]}<b>${x}</b></div>`}).join('')}</div>`;
-    const tablaP=(i,g)=>{const R=puntos(i),M=Math.max(...Object.values(R.tot));return`<div class="mz-t">${[...L.eqs].sort((a,b)=>R.tot[b]-R.tot[a]||a-b).map(e=>`<div class="mz${e}"><span>${EQ[e-1]}${M>R.tot[e]?` <small>a ${M-R.tot[e]}</small>`:''}</span>${g?`<span>${R.g[e]?'+'+R.g[e]:'0'}</span>`:''}<b>${R.tot[e]}</b></div>`).join('')}</div>`};
+    const tablaP=(i,g)=>{const R=puntos(i),M=Math.max(...Object.values(R.tot));return`<div class="mz-t">${[...L.eqs].sort((a,b)=>R.tot[b]-R.tot[a]||a-b).map(e=>`<div class="mz${e}"><span>${EQ[e-1]}${M>R.tot[e]?` <small>a ${puntos_(M-R.tot[e])}</small>`:''}</span>${g?`<span>${R.g[e]?'+'+R.g[e]:'0'}</span>`:''}<b>${R.tot[e]}</b></div>`).join('')}</div>`};
     // Qué hace cada uno en la ronda: quien juega, su equipo y los demás
     const papel_=(p,ac)=>!p.eq?'todos':ac==kyo?'yo':p.eq==eq?'mio':'otro';
-    const VERBO={d:"Dibuixa",t:"Descriu",m:"Fa mímica",s:"Taral·leja"},SOY={d:"Et toca dibuixar",t:"Et toca descriure",m:"Et toca fer mímica",s:"Et toca taral·lejar"};
+    const VERBO={d:" dibuixa",t:" descriu",m:" fa mímica",s:" taral·leja"},SOY={d:"Et toca dibuixar",t:"Et toca descriure",m:"Et toca fer mímica",s:"Et toca taral·lejar"};
     const HAGO={
       q:{todos:"Respon al teu mòbil. Com més aviat, més punts. Cada equip puntua amb la mitjana dels seus."},
       v:{todos:"Surt una frase. Digues al teu mòbil si és certa o falsa. Com més aviat, més punts."},
       d:{yo:"Dibuixa les paraules que et surtin, sense lletres ni números. Els altres escriuen què és.",mio:"Escriu al teu mòbil què dibuixa. Si ho encertes tu primer, punts per a tots dos.",otro:"Escriu al teu mòbil què dibuixa. La paraula és per a qui l'encerti primer."},
-      t:{yo:"Descriu la paraula al teu equip sense dir les prohibides. Que no vegin el teu mòbil.",mio:"Digues en veu alta quina paraula és. No miris els mòbils dels altres.",otro:"Et surt la carta: vigila que no diguin les prohibides."},
-      m:{yo:"Fes mímica per al teu equip, sense parlar ni fer sorolls. Que no vegin el teu mòbil.",mio:"Mira qui fa mímica i digues en veu alta què és.",otro:"Et surt la carta. Gaudeix i no la diguis."},
-      s:{yo:"Taral·leja ben alt, sense dir la lletra. Endevinen els altres equips.",mio:"Et surt la cançó. Ajuda a taral·lejar, sense dir la lletra.",otro:"Quan la sàpigues, prem el botó vermell i digues-la en veu alta."}};
-    const que=(i,ac)=>{const p=L.p[i],pa=papel_(p,ac);return`<div class="mz-av">${ICONOS[RON_I[p.k]]||''}</div><h1>${pa=='todos'?RONDAS[p.k]:pa=='yo'?SOY[p.k]:`${VERBO[p.k]} ${esc(nom(ac))}`}</h1>${pa=='yo'||pa=='todos'?'':`<p>${chip(p.eq)}${pa=='mio'?" <b>És del teu equip</b>":''}</p>`}<p class="hago">${HAGO[p.k][pa]}</p>`};
+      t:{yo:"Descriu la paraula al teu equip sense dir les prohibides. Quan l'endevinin, toca «Encert!».",mio:"Digues en veu alta quina paraula és. No miris els mòbils dels altres.",otro:"Juga un altre equip. Veuràs la paraula: vigila que no diguin les prohibides."},
+      m:{yo:"Fes mímica per al teu equip, sense parlar. Quan ho endevinin, toca «Encert!».",mio:"Mira qui fa mímica i digues en veu alta què és.",otro:"Juga un altre equip. Veuràs què és, però no ho diguis."},
+      s:{yo:"Taral·leja ben alt, sense dir la lletra. Endevinen els altres equips i tu dius si ho han encertat.",mio:"Et surt la cançó. Ajuda a taral·lejar, sense dir la lletra.",otro:"Quan la sàpigues, prem el botó vermell i digues-la en veu alta."}};
+    const que=(i,ac)=>{const p=L.p[i],pa=papel_(p,ac);return`<div class="mz-av">${ICONOS[RON_I[p.k]]||''}</div><h1>${pa=='todos'?RONDAS[p.k]:pa=='yo'?SOY[p.k]:`${esc(nom(ac))}${VERBO[p.k]}`}</h1>${pa=='yo'||pa=='todos'?'':`<p>${chip(p.eq)}${pa=='mio'?" <b>És del teu equip</b>":''}</p>`}<p class="hago">${HAGO[p.k][pa]}</p>`};
     const pideYo=i=>{mio(i).yo=Math.round(paAhora());guarda(i)};
     function cuentaAtras(){P(`${top_(tit)}<div class="mid cen"><p>Jugues amb ${chip(eq)}</p><h1>Comencem!</h1><p>A cada ronda, el teu mòbil et diu què has de fer.</p><div class="mz-cu" id="cu"></div></div>`)}
     function aviso(i,ac){const p=L.p[i],pa=papel_(p,ac),q=pa=='todos',nueva=!i||L.p[i-1].b!=p.b;
       if(q&&!nueva&&!p.pri)return P(`${cab(i,mis())}<div class="mid cen"><h1>${p.k=='v'?RONDAS.v:"Pregunta següent"}</h1><div class="mz-cu" id="cu"></div></div>`);
       pita(pa=='yo'?880:520,.15);if(pa=='yo')navigator.vibrate?.(200);
-      P(`${cab(i,mis())}<div class="mid cen">${que(i,ac)}<div class="mz-cu" id="cu"></div></div>${pa=='yo'?"<button class=\"p\" id=\"li\">Comença ja</button>":pa=='mio'?`<button id="yo">Millor ho faig jo</button>`:''}${nueva?"<button id=\"sa\" class=\"flojo\">Salta aquesta ronda</button>":''}`,
+      P(`${cab(i,mis())}<div class="mid cen">${que(i,ac)}<div class="mz-cu" id="cu"></div></div>${pa=='yo'?"<button class=\"p\" id=\"li\">Comença ja</button>":pa=='mio'?`<button id="yo">Millor ho faig jo</button>`:''}${nueva?"<button id=\"sa\" class=\"flojo\">Salta aquesta ronda per a tothom</button>":''}`,
         {'#li':b=>{b.disabled=true;corta(hasta(i,'a'),'a'+i+t0)},'#yo':()=>pideYo(i),'#sa':salta})}
 
     function pregunta(i){const p=L.p[i];visto_(p.k=='v'?'vf':'tri2',p.q);
@@ -195,7 +195,7 @@ function jugar(){
     const intentos=i=>{const p=L.p[i],k=va(i);return Object.keys(D).flatMap(q=>(paDoc(D,q,i).w||[]).filter(w=>w[2]==k).map(w=>[w[0],paDoc(D,q,i).e,igualP(w[1],p.w[k]||'')?'':w[1],q])).sort((a,b)=>b[0]-a[0]).slice(0,12).map(([,e,w,q])=>`<span class="mz-ch mz${e}">${w?`«${esc(w)}»`:`${esc(nom(q))} ho encerta!`}</span>`).join('')};
     const ultima=i=>{const x=paJunta(L,D,i).v.slice(-1)[0];return x?`<p class="cen"><b>«${esc(L.p[i].w[x[4]])}»: ${x[0]?esc(nom(x[3])):"passada"}</b></p>`:''};
     // Si quien juega desaparece, sigue otra persona de su equipo
-    const rescate=(i,ac)=>{if(L.p[i].eq!=eq||ac==kyo)return;const h=!vive(ac);if(htm('#re',h?`<button id="yo">${esc(nom(ac))} no respon: continuo jo</button>`:'')&&h)$('#yo').onclick=()=>pideYo(i)};
+    const rescate=(i,ac)=>{if(L.p[i].eq!=eq||ac==kyo)return;const h=!vive(ac);if(htm('#re',h?`<button id="yo">${esc(nom(ac))} s'ha quedat sense mòbil: continuo jo</button>`:'')&&h)$('#yo').onclick=()=>pideYo(i)};
     function dibujo(i,ac){const p=L.p[i];let nn=0;const suena=()=>{const n=Object.keys(D).reduce((a,k)=>a+(k==kyo?0:(paDoc(D,k,i).w||[]).length),0);if(n>nn)pita(440,.05);nn=n};
       if(ac==kyo){let col=0;if(Y.z?.i!=i)Y.z={i,k:va(i),s:[]};const S=()=>Y.z.s,manda=()=>{yaZ=true;cambio=true};
         P(`${cab(i)}${bar}<p class="cen">Dibuixa: <b id="pal" style="font:400 26px var(--cartel)"></b></p><canvas class="mz-cv" aria-label="Llenç per dibuixar"></canvas><div class="tinta">${PA_COL.map((x,j)=>`<button style="background:${x}" aria-pressed="${!j}" aria-label="${["Negre","Vermell","Blau","Verd","Taronja"][j]}"></button>`).join('')}</div><div class="row"><button id="bo">Esborra</button><button id="pa">Una altra paraula</button></div><div class="mz-w" id="w"></div>`,
@@ -208,7 +208,7 @@ function jugar(){
         cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===pid){pid=null;manda()}};pintaTrazos(cv,S());
         act=()=>{suena();const k=va(i),g=Object.keys(D).filter(q=>q!=kyo).map(q=>[q,paAcierta(p,paDoc(D,q,i),k)]).filter(x=>x[1]).sort((a,b)=>a[1][0]-b[1][0]||(a[0]<b[0]?-1:1))[0];if(g&&t()!=null)pasa(paDoc(D,g[0],i).e,g[1][0],g[0]);
           const q=p.w[va(i)];txt('#pal',q||"Totes!");if(q)visto_('dibuja',q);htm('#w',intentos(i)||ultima(i)||"Aquí veuràs el que escriuen els altres.")};return}
-      P(`${cab(i)}${bar}<form class="mz-in" id="fo"><input id="in" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Escriu què és" aria-label="Què és el dibuix?"><button class="p" id="en">Envia</button></form><canvas class="mz-cv" aria-label="Dibuix en directe"></canvas><div class="mz-w" id="w"></div><p class="mz-no">Dibuixa ${chip(p.eq,nom(ac))}</p><div id="re"></div>`);
+      P(`${cab(i)}${bar}<form class="mz-in" id="fo"><input id="in" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Escriu què és" aria-label="Què és el dibuix?"><button class="p" id="en">Envia</button></form><canvas class="mz-cv" aria-label="Dibuix en directe"></canvas><div class="mz-w" id="w"></div><p class="mz-no">${chip(p.eq,nom(ac))}${VERBO.d}</p><div id="re"></div>`);
       const cv=$('.mz-cv'),inp=$('#in');let vis=0,ka=0;
       inp.onfocus=()=>{document.body.classList.add('mz-tec');setTimeout(()=>scrollTo(0,0),60)};inp.onblur=()=>document.body.classList.remove('mz-tec');
       $('#en').onpointerdown=e=>e.preventDefault(); // el teclado no se cierra al enviar
@@ -218,33 +218,33 @@ function jugar(){
 
     function rafaga(i,ac){const p=L.p[i],c=p.c,pa=papel_(p,ac),J=()=>paJunta(L,D,i);
       const naipe=y=>p.k=='m'?`<div class="big">${esc(y)}</div>`:`<div class="big">${esc(y[0])}</div><div class="card"><b>Prohibit dir</b><h2 style="line-height:1.35;font-size:24px">${y.slice(1).map(esc).join('<br>')}</h2></div>`;
-      if(pa!='yo'){let an=J().h;P(`${cab(i)}${bar}<p class="cen">${VERBO[p.k]} ${chip(p.eq,nom(ac))}</p><div class="mid cen" id="c">${pa=='mio'?`<h1>Endevina!</h1><p>${HAGO[p.k].mio}</p>`:''}</div><div class="card cen"><b>Encerts</b><div class="big" id="ac">0</div></div><div id="re"></div>`);
+      if(pa!='yo'){let an=J().h;P(`${cab(i)}${bar}<p class="cen">${chip(p.eq,nom(ac))}${VERBO[p.k]}</p><div class="mid cen" id="c">${pa=='mio'?`<h1>Endevina!</h1><p>${HAGO[p.k].mio}</p>`:''}</div><div class="card cen"><b>Encerts</b><div class="big" id="ac">0</div></div><div id="re"></div>`);
         act=()=>{const x=J();if(x.h>an)pita(pa=='mio'?1040:880,.1);an=x.h;txt('#ac',x.h);if(pa=='otro')htm('#c',`<p>${p.k=='t'?"Vigila que no diguin les prohibides":"Està fent mímica de"}</p>${naipe(c[(x.h+x.p)%c.length])}`)};tic=()=>rescate(i,ac);return}
       let car=-1;const da=(k,f)=>()=>{if(t()==null)return;const m=mio(i);m[k]=(m[k]||0)+1;pita(f,.1);calma(300);guarda(i)};
       P(`${cab(i)}${bar}<p class="cen"><b id="v"></b></p><div class="mid cen" id="c"></div><div class="row"><button id="no">Passa</button><button class="p" id="si">Encert!</button></div>`,{'#si':da('h',1040),'#no':da('p',300)});
       act=()=>{const x=J(),k=x.h+x.p,y=c[k%c.length];if(k!=car){car=k;$('#c').innerHTML=(p.k=='m'?"<p>Fes mímica, sense parlar</p>":'')+naipe(y)}txt('#v',`Encerts: ${x.h}`)}}
 
     function cancion(i,ac){const p=L.p[i],pa=papel_(p,ac),cierra=p.j*.8*1000;let quT='';
-      const est=c=>vivos(e=>e==c.turno?[esc(nom(c.quien)),1]:c.fuera.includes(e)?["Ha fallat",0]:['…',0],c.otros);
+      const est=c=>!c.r&&!c.turno?'':vivos(e=>e==c.turno?[esc(nom(c.quien)),1]:c.fuera.includes(e)?["Ha fallat",0]:['…',0],c.otros);
       if(pa!='otro'){P(`${cab(i)}${bar}<div class="mid cen" id="c"></div><div id="v"></div><div id="b" class="ops"></div><div id="re"></div>`);
         const h=mio(i),pone=f=>()=>{f();guarda(i)};let tu;
         act=()=>{const c=paCancion(L,i,D);if(c.turno&&c.turno!=tu)pita(990,.3);tu=c.turno;
-          htm('#v',est(c));htm('#c',c.gana||c.fin?`<h1>${c.gana?`Ho encerta: ${esc(nom(c.gana[4]))}!`:"Ens rendim"}</h1>`:c.turno?`<h1>Contesta: ${esc(nom(c.quien))}</h1><p>Pareu de taral·lejar. Ha de dir:</p><div class="big">${esc(c.c[0])}</div>`:`<p>${pa=='yo'?"Taral·leja sense dir la lletra":"Ajuda a taral·lejar, sense dir la lletra"}</p><div class="big">${esc(c.c[0])}</div><p>${esc(c.c[1])}</p>`);
+          htm('#v',est(c));htm('#c',c.gana||c.fin?`<h1>${c.gana?`${esc(nom(c.gana[4]))} ho encerta!`:"Ens rendim"}</h1>`:c.turno?`<h1>${esc(nom(c.quien))} contesta</h1><p>Pareu de taral·lejar. Ha de dir:</p><div class="big">${esc(c.c[0])}</div>`:`<p>${pa=='yo'?"Taral·leja sense dir la lletra":"Ajuda a taral·lejar, sense dir la lletra"}</p><div class="big">${esc(c.c[0])}</div><p>${esc(c.c[1])}</p>`);
           if(pa!='yo')return;const m=c.gana||c.fin?'':c.turno?'t':'n';if($('#b')._m!=m+c.r){$('#b')._m=m+c.r;calma(300);$('#b').innerHTML=m=='t'?"<div class=\"row\"><button class=\"no\" id=\"n\">No és</button><button class=\"ok\" id=\"k\">Sí, és!</button></div>":m?`<div class="row">${c.r?'':"<button id=\"o\">Una altra cançó</button>"}<button id="r">Ens rendim</button></div>`:'';
             const on=(q,f)=>{if($(q))$(q).onclick=pone(f)},ver=ok=>()=>{if(!h.tu)return;(h.v=h.v||[]).push([h.tu[0],t()??p.j*1000,ok,h.tu[1],h.tu[2]]);delete h.tu;pita(ok?1040:200,.2)};
             on('#k',ver(1));on('#n',ver(0));on('#o',()=>h.x=((h.x||0)+1)%p.c.length);on('#r',()=>h.fin=1)}};
         // El turno se fija cuando los que pueden pulsar han dado señales después de la primera pulsación (o a los 1,5 s):
         // así una pulsación anterior que venía por una red lenta no se pierde
         tic=F=>{rescate(i,ac);if(pa!='yo')return;const c=paCancion(L,i,D);if(c.gana||c.fin||c.turno||!c.pul.length)return;if(F.r*1000-c.pul[0][1]>1500||c.pueden.every(e=>del(e).every(k=>c.pul.some(q=>q[2]==k)))){h.tu=c.pul[0];guarda(i)}};return}
-      P(`${cab(i)}${bar}<p class="cen">Taral·leja ${chip(p.eq,nom(ac))}</p><div class="mid"><button class="mz-pul" id="pu"></button></div><div id="v"></div>`);
+      P(`${cab(i)}${bar}<p class="cen">${chip(p.eq,nom(ac))}${VERBO.s}</p><div class="mid"><button class="mz-pul" id="pu"></button></div><div id="v"></div>`);
       const b=$('#pu'),pulsa=e=>{e?.preventDefault?.();const x=t(),c=paCancion(L,i,D),m=mio(i);if(x==null||x>cierra||c.gana||c.fin||c.turno||!c.pueden.includes(eq)||(m.b||[]).some(q=>q[0]==c.r))return;(m.b=m.b||[]).push([c.r,x]);pita(1200,.15);navigator.vibrate?.(80);guarda(i);paso()};
       b.onpointerdown=pulsa;b.onclick=e=>{if(!e.detail)pulsa(e)};let cerr;
-      act=()=>{const c=paCancion(L,i,D),he=(mio(i).b||[]).some(q=>q[0]==c.r),yoT=c.turno&&c.quien==kyo,k=c.gana?`Ho encerta: ${nom(c.gana[4])}!`:c.fin?"Es rendeixen":yoT?"Et toca! Digues-la en veu alta":c.turno?`Contesta: ${nom(c.quien)}`:he?"Has premut!":c.fuera.includes(eq)?"El teu equip ha fallat":cerr?"Temps!":"Prem!";
+      act=()=>{const c=paCancion(L,i,D),he=(mio(i).b||[]).some(q=>q[0]==c.r),yoT=c.turno&&c.quien==kyo,k=c.gana?`${nom(c.gana[4])} ho encerta!`:c.fin?"Es rendeixen":yoT?"Et toca! Digues-la en veu alta":c.turno?`${nom(c.quien)} contesta`:he?"Has premut!":c.fuera.includes(eq)?"El teu equip ha fallat":cerr?"Temps!":"Prem!";
         txt('#pu',k);b.disabled=k!="Prem!";b.style.background=yoT?'#ffe04d':'';if(k!=quT&&c.turno)pita(yoT?990:300,.25);quT=k;htm('#v',est(c))};
       tic=F=>{if(!cerr&&F.r*1000>cierra){cerr=1;act()}}}
 
     function revela(i){const p=L.p[i],q='qv'.includes(p.k);let fie;pita(620,.2);P(`${cab(i)}<div class="mid" id="c"></div>`);
-      act=()=>{const R=puntos(i),o=mio(i).o,bien=q?o===p.ok:!!R.g[eq],h=q?bien?`Encert! +${R.u[kyo]||0}`:o==null?"Temps!":"Error!":R.g[eq]?`${EQ[eq-1]}: +${R.g[eq]}`:"Temps!";if(bien&&!fie){fie=1;confeti(26,1)}let x='';
+      act=()=>{const R=puntos(i),o=mio(i).o,bien=q?o===p.ok:!!R.g[eq],h=q?bien?`Encert! Tu: +${R.u[kyo]||0}`:o==null?"Temps!":"Error!":R.g[eq]?`${EQ[eq-1]}: +${R.g[eq]}`:"Temps!";if(bien&&!fie){fie=1;confeti(26,1)}let x='';
         if(q){const de=j=>Object.keys(D).sort().filter(k=>paDoc(D,k,i).o===j).map(k=>chip(paDoc(D,k,i).e,nom(k))).join('');x=`<p>${esc(p.q)}</p><div class="mz-op">${p.o.map((o,j)=>`<div class="${j==p.ok?'ok':''}"><span>${j==p.ok?'✓ ':''}${esc(o)}</span>${de(j)}</div>`).join('')}</div>${p.x?`<p><b>${esc(p.x)}</b></p>`:''}`}
         if(p.k=='d'){const J=paJunta(L,D,i),k=J.k;x=`<div class="mz-op">${J.v.slice(-5).map(q=>`<div><span>${esc(p.w[q[4]])}</span>${q[0]?chip(q[0],nom(q[3])):"Passada"}</div>`).join('')}${p.w[k]?`<div><span>${esc(p.w[k])}</span>Sense temps</div>`:''}</div>`}
         if(p.k=='s'){const c=paCancion(L,i,D);x=`<p>Era</p><div class="big">${esc(c.c[0])}</div><p>${esc(c.c[1])}</p><p><b>${c.gana?`L'ha encertada: ${esc(nom(c.gana[4]))}`:"No l'ha encertada ningú"}</b></p>`}
