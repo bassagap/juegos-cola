@@ -71,7 +71,7 @@ function planea(T,aj){
     else{const v=saca('vf',VF);mete('v',{q:v[0],o:['Verdadero','Falso'],ok:v[1]?0:1,x:v[2]},a,15,7)}}};
   const orden=l=>l.sort((a,b)=>a.localeCompare(b)),todos=orden(o.flatMap(t=>t.j)),conM=orden(o.flatMap(t=>t.j.filter(n=>t.m.includes(xClave(n)))));
   const prueba=k=>{b++;const a0=visto[k]?12:24;
-    if(k=='p'){for(let i=0;i<3;i++)mete(k,{q:saca('probable',PROBABLE),o:todos},i?3:visto[k]?6:12,15,7);return}
+    if(k=='p'){for(let i=0;i<3;i++){const q=saca('probable',PROBABLE);mete(k,{q,f:`¿A quién le pega más ${q}?`,o:todos},i?3:visto[k]?6:12,15,7)}return}
     // El impostor va en dos partes: hablar y votar
     if(k=='i'){const m=baraja(conM.map(xClave)),x={c:saca('impostor',PALABRAS),imp:m.slice(0,m.length>7?2:1)};mete(k,{...x,ini:m[m.length-1]},a0,Math.min(150,40+8*m.length),0);mete('w',{...x,o:conM},0,25,10);return}
     for(const t of o){const g=va[t.eq]=(va[t.eq]??-1)+1,x={eq:t.eq,quien:t.m[g%t.m.length]},a=visto[k]?14:28,va_=c=>[...Array(c)];
@@ -218,7 +218,7 @@ function jugar(){
         {'#li':b=>{b.disabled=true;corta(hasta(i,'a'),'a'+i+t0)},'#yo':()=>pideYo(i),'#sa':salta})}
 
     function pregunta(i){const p=L.p[i],vot='pw'.includes(p.k);if(p.k!='w')visto_({v:'vf',q:'tri2',p:'probable'}[p.k],p.q);
-      P(`${cab(i,mis())}${bar}<p>${p.k=='q'?esc(p.c):p.k=='w'?RONDAS.i:RONDAS[p.k]}</p><div class="mid"><div class="big" style="font-size:clamp(23px,6.6vw,32px)">${p.k=='w'?p.imp.length>1?'¿Quién es impostor? Hay dos.':'¿Quién es el impostor?':p.k=='p'?`¿A quién le pega más ${esc(p.q)}?`:esc(p.q)}</div></div><div class="ops${vot?' vot':''}">${p.o.map((o,j)=>p.k=='w'&&xClave(o)==kyo?'':`<button data-o="${j}">${esc(o)}</button>`).join('')}</div><p id="v" class="cen" role="status">&nbsp;</p>`,
+      P(`${cab(i,mis())}${bar}<p>${p.k=='q'?esc(p.c):p.k=='w'?RONDAS.i:RONDAS[p.k]}</p><div class="mid"><div class="big" style="font-size:clamp(23px,6.6vw,32px)">${p.k=='w'?p.imp.length>1?'¿Quién es impostor? Hay dos.':'¿Quién es el impostor?':esc(p.f||p.q)}</div></div><div class="ops${vot?' vot':''}">${p.o.map((o,j)=>p.k=='w'&&xClave(o)==kyo?'':`<button data-o="${j}">${esc(o)}</button>`).join('')}</div><p id="v" class="cen" role="status">&nbsp;</p>`,
         {'[data-o]':b=>{const x=t();if(x==null||mio(i).o!=null)return;Object.assign(mio(i),{o:+b.dataset.o,t:x});pita(700,.06);guarda(i)}});
       act=()=>{const m=mio(i).o;if(m!=null)$$('[data-o]').forEach(o=>{o.disabled=true;if(o.dataset.o==m){o.style.background='var(--ink)';o.style.color='#fff'}});
         const l=Object.keys(D).filter(k=>vive(k)&&L.eqs.includes(D[k].eq)),f=l.filter(k=>paDoc(D,k,i).o==null);
@@ -294,7 +294,7 @@ function jugar(){
         if('pw'.includes(p.k)){const V=paVotos(L,i,D),l=p.o.map((o,j)=>[o,V.n[j],j]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,5),tu=R.u[kyo],y=l=>y_(l.map(k=>esc(nom(k)))),es=p.k=='w'&&p.imp.filter(k=>!V.pillado(k));
           const vs=`<div class="mz-op">${l.map(([o,n,j])=>`<div class="${(es?V.es(j):V.top.includes(j))?'ok':''}"><span>${esc(o)}</span>${n}</div>`).join('')}</div>`;if(tu&&!fie){fie=1;confeti(26,1)}
           return htm('#c',es?`<h1>${es.length?es.length<p.imp.length?'¡Uno se ha escapado!':p.imp.length>1?'¡Se han escapado!':'¡Se ha escapado!':'¡Pillado!'}</h1><p>${p.imp.length>1?'Los impostores eran':'El impostor era'} <b>${y(p.imp)}</b>. La palabra era <b>${esc(p.c[0])}</b>.</p>${vs}${p.imp.includes(kyo)?'':`<p><b>${tu?`Tu voto acierta: +${tu}`:'Tu voto no acierta'}</b></p>`}${tablaP(i,1)}`
-            :`<h1>${V.top.length?`¡${y_(V.top.map(j=>esc(p.o[j])))}!`:'Nadie coincide'}</h1><p>¿A quién le pega más ${esc(p.q)}?</p>${vs}<p><b>${tu?`Has votado con la mayoría: +${tu}`:'Esta vez no puntúas'}</b></p>${tablaP(i,1)}`)}
+            :`<h1>${V.top.length?`¡${y_(V.top.map(j=>esc(p.o[j])))}!`:'Nadie coincide'}</h1><p>${esc(p.f)}</p>${vs}<p><b>${tu?`Has votado con la mayoría: +${tu}`:'Esta vez no puntúas'}</b></p>${tablaP(i,1)}`)}
         if(p.k=='d'){const J=paJunta(L,D,i),k=J.k;x=`<div class="mz-op">${J.v.slice(-5).map(q=>`<div><span>${esc(p.w[q[4]])}</span>${q[0]?chip(q[0],nom(q[3])):'Pasada'}</div>`).join('')}${p.w[k]?`<div><span>${esc(p.w[k])}</span>Sin tiempo</div>`:''}</div>`}
         if(p.k=='s'){const c=paCancion(L,i,D);x=`<p>Era</p><div class="big">${esc(c.c[0])}</div><p>${esc(c.c[1])}</p><p><b>${c.gana?`La ha sacado ${esc(nom(c.gana[4]))}`:'No la ha sacado nadie'}</b></p>`}
         if(p.k=='t'||p.k=='m'){const n=paJunta(L,D,i).h;x=`<p>${chip(p.eq)} ${n} ${n==1?'acierto':'aciertos'}</p>`}
