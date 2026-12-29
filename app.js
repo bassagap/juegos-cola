@@ -49,6 +49,7 @@ const JUEGOS={
  dibuja:['Dibújalo','Dibuja con el dedo y que lo adivinen',()=>prepara('dibuja')],
  parejas:['Telepatía','Por parejas: decid lo mismo a la vez',parejas],
  impostor:['El impostor','Cada persona con su móvil, o pasando uno',impostor],
+ frente:['En la frente','Adivina la palabra que llevas puesta',frente],
  tabu:['Palabra prohibida','Descríbelo sin decir lo prohibido',()=>prepara('tabu')],
  pie:['Último en pie','Verdadero o falso para todo el grupo',pie],
  bomba:['La bomba','Di una palabra y pasa el móvil',bomba],
@@ -82,7 +83,7 @@ function inicio(){
   if(q)document.documentElement.style.setProperty('--bg',`var(--e${q})`);
   refresca(inicio)}
 function eligeJuego(){
-  const con=G&&location.hash!='#uno',unos=['trivial','dibuja','tabu','mix','parejas','impostor','pie','bomba','probable','nunca','prefieres'];
+  const con=G&&location.hash!='#uno',unos=['frente','trivial','dibuja','tabu','mix','parejas','impostor','pie','bomba','probable','nunca','prefieres'];
   pinta(`${top_(con?'Grupo '+G.c:'Un solo móvil')}<h1>${con?'Otros juegos':'¿A qué jugamos?'}</h1><p>Se juegan con un solo móvil, que pasa de mano en mano. Funcionan sin cobertura.</p><div class="g">${unos.map(k=>boton(k)).join('')}</div>`,
    {...X,'[data-k]':b=>location.hash=b.dataset.k})}
 // Abre la partida en todos los móviles del grupo
@@ -126,7 +127,9 @@ const api=(c,b)=>red.pide('g',c,b);
 // Los grupos creados en el servidor anterior se copian desde la memoria del móvil la primera vez
 async function copiaG(){const{c,j,h,e}=G;try{await api(c,{tipo:'grupo'})}catch(x){if(x.st!=409)throw x}
   for(const n of j)await api(c,{tipo:'jugador',nombre:n,e:e?.[n]||0});for(const p of h.slice(-60))await api(c,{tipo:'partida',id:p.id,juego:p.juego,equipos:p.equipos,cat:p.cat||{},t:Math.trunc(p.t)}).catch(()=>{})}
-let entrando;async function trae(){if(!G||entrando)return;const c=G.c;let d;try{d=await api(c)}catch(x){if(x.st!=404||G?.c!=c||G.nube)throw x;await copiaG();d=await api(c)}if(G?.c!=c)return;const ids=new Set(d.partidas.map(p=>p.id));G={c,j:d.jugadores,h:[...d.partidas,...pend.filter(x=>x[0]==c&&x[1].tipo=='partida'&&!ids.has(x[1].id)).map(x=>({t:Date.now()/1000,...x[1]}))],e:d.eq||{},a:d.a,aj:d.aj,nube:1};guardaG()}
+// ajG: guardando las rondas elegidas; ajN: cuántas veces se han tocado. Lo que llega del servidor no pisa un cambio más nuevo
+let ajG=0,ajN=0;
+let entrando;async function trae(){if(!G||entrando)return;const c=G.c,an=ajN;let d;try{d=await api(c)}catch(x){if(x.st!=404||G?.c!=c||G.nube)throw x;await copiaG();d=await api(c)}if(G?.c!=c)return;const ids=new Set(d.partidas.map(p=>p.id));G={c,j:d.jugadores,h:[...d.partidas,...pend.filter(x=>x[0]==c&&x[1].tipo=='partida'&&!ids.has(x[1].id)).map(x=>({t:Date.now()/1000,...x[1]}))],e:d.eq||{},a:d.a,aj:ajG||an!=ajN?G.aj:d.aj,nube:1};guardaG()}
 async function envia(){if(enviando)return;enviando=1;try{while(pend.length){const[c,b]=pend[0];try{await api(c,b)}catch(e){if(!e.st||e.st>=429)break}pend.shift();mem.set('pend',pend)}}finally{enviando=0}}
 addEventListener('online',()=>envia().then(trae).catch(()=>{}));
 const llano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -168,7 +171,7 @@ function casa(){limpia();if(!soy())return quienSoy(casa);const y=soy();
   pinta(`${top_('Grupo '+G.c)}<h1>Que entren los demás</h1><div class="card cen"><p>Escaneando esto con la cámara</p><div class="qr_">${qr_(enlace())}</div><p>o tocando «Unirme a un grupo» y escribiendo</p><div class="big cod">${G.c}</div></div>
   <div class="card"><b>${G.j.length==1?'De momento estás solo tú':`Ya estáis ${G.j.length}`}</b><p>${y_(G.j.map(n=>n==y?esc(n)+' (tú)':esc(n)))}</p></div><p id="e" role="status"></p>
   <button class="p" id="s" ${G.j.length<2?'disabled':''}>${G.j.length<2?'Esperando a los demás':'Ya estamos todos'}</button>
-  <button id="sh">Enviar el enlace</button><button id="sm">Añadir a alguien sin móvil</button><div id="ad" hidden><input id="nom" maxlength="16" placeholder="Nombre" aria-label="Nombre" autocomplete="off" style="text-transform:none"><button class="p" id="mas">Añadir</button></div>`,
+  <button id="sh">Enviar el enlace</button><p>Guardadlo en vuestro chat: el mismo grupo os sirve la próxima vez.</p><button id="sm">Añadir a alguien sin móvil</button><div id="ad" hidden><input id="nom" maxlength="16" placeholder="Nombre" aria-label="Nombre" autocomplete="off" style="text-transform:none"><button class="p" id="mas">Añadir</button></div>`,
   {...X,'#s':()=>location.hash='equipos','#sh':e=>comparte(enlace(),`Entra en nuestro grupo de juegos: ${G.c}`,e),'#sm':b=>{b.hidden=true;$('#ad').hidden=false;$('#nom').focus();$('#ad').scrollIntoView({block:'end'})},
    '#mas':async b=>{const n=limpiaN($('#nom').value),di=t=>{$('#e').textContent=t;$('#nom').placeholder=t};if(!n)return di('Escribe un nombre');if(G.j.some(x=>llano(x)==llano(n))){$('#nom').value='';return di('Ese nombre ya está')}b.disabled=true;
      try{await mete_(n);casa();$('#e').textContent=`${n} va con ${los(EQ[G.e[n]-1])}.`;$('#sm').textContent='Añadir a otra persona sin móvil'}catch{b.disabled=false;di('No hay conexión')}}});
@@ -219,7 +222,7 @@ function sacaQ(cat){const[a,b]=edad();if(bolsaE!=a+'-'+b){bolsaE=a+'-'+b;bolsa=[
   if(!bolsa.length){const p=b<14?{N:1}:{T:5,M:b<45?0:a>=45?6:3,J:a>35?0:b<=35?6:3,N:a<14?6:0};bolsa=baraja(Object.keys(p).flatMap(k=>Array(p[k]).fill(k)))}
   const g=bolsa.pop(),c=x=>!cat||cat=='Todo'||x[0]==cat;
   return[x=>c(x)&&x[6]==g,x=>c(x)&&(x[6]=='T'||x[6]=='N'),c].map(f=>TRIVIAL.some(f)&&f).filter(Boolean).slice(0,1).map(f=>saca('tri2',TRIVIAL,f))[0].slice(0,6)}
-const visto_=(k,t)=>visto(k,{tri2:TRIVIAL,vf:VF,tabu:TABU,dibuja:DIBUJA,mimica:MIMICA,tararea:TARAREA}[k],t);
+const visto_=(k,t)=>visto(k,{tri2:TRIVIAL,vf:VF,tabu:TABU,dibuja:DIBUJA,mimica:MIMICA,tararea:TARAREA,impostor:PALABRAS,probable:PROBABLE}[k],t);
 const ops_=(v)=>[...Array(85)].map((_,i)=>`<option ${i+6==v?'selected':''}>${i+6}</option>`).join('');
 const edades=()=>`<b>Edades del grupo</b><div class="row edad"><label>De <select id="ea">${ops_(edad()[0])}</select></label><label>a <select id="eb">${ops_(edad()[1])}</select></label></div><p>Las preguntas se reparten para que nadie juegue con ventaja.</p>`;
 const ponEdades=()=>['#ea','#eb'].forEach(q=>{if($(q))$(q).onchange=()=>{const v=[+$('#ea').value,+$('#eb').value].sort((a,b)=>a-b);mem.set('edad',v);$('#ea').value=v[0];$('#eb').value=v[1]}});
@@ -330,6 +333,21 @@ function bomba(){
       pinta(`${top_('La bomba')}<div class="mid cen"><div style="width:120px;margin:auto">${ICONOS.bomba}</div><h1>¡Bum!</h1><p>Quien tiene el móvil pierde una vida. Llevad la cuenta con los dedos: con tres, fuera.</p></div>${ANOTA()}<button id="s">Otra bomba</button>`,{...X,'#an':()=>anota('bomba',bomba),'#s':juega},1);return}
       if(Date.now()>prox){pita(500,.03,.08);prox=Date.now()+(r<8000?300:r<18000?600:1000)}})};
   pinta(`${top_('La bomba')}<div class="mid"><h1>La bomba</h1><ul><li>Poneos en círculo, o en el orden de la cola.</li><li>Sale un tema: di algo que encaje y pasa el móvil.</li><li>La bomba explota sin avisar. Quien la tenga pierde una vida.</li></ul><p>Subid el volumen para oír el tictac.</p></div><button class="p" id="s">Encender la mecha</button>`,{...X,'#s':juega})}
+
+// En la frente: el móvil tumbado, con la palabra hacia los demás. Se inclina (hacia el suelo, acierto; hacia el cielo, pasar) o se toca
+function frente(){const S={d:60};limpia();
+  pinta(`${top_('En la frente')}<div class="mid"><h1>En la frente</h1><ul><li>Ponte el móvil en la frente, en horizontal y con la pantalla hacia los demás.</li><li>Ellos te dan pistas sin decir la palabra.</li><li>Si aciertas, inclina el móvil hacia el suelo. Para pasar, inclínalo hacia el cielo.</li><li>También vale que alguien toque los botones.</li></ul><b>¿Cuántos segundos?</b>${seg('d',[60,90,120],S.d)}</div><button class="p" id="s">Empezar</button>`,
+    {...X,'#s':async()=>{try{await window.DeviceOrientationEvent?.requestPermission?.()}catch{}if(location.hash=='#frente')juega()}});segs(S);
+  const L=[...new Set([...PALABRAS.map(x=>x[0]),...DIBUJA].map(x=>x[0].toUpperCase()+x.slice(1)))];
+  function juega(){limpia();const fin=Date.now()+4000,H=[];let w='',ult,armado=false;
+    pinta(`<div class="frente" id="fr"><button id="no">Pasar</button><div><span id="cu">4</span><b id="w">Ponte el móvil en la frente</b><button id="pa" class="flojo">Parar</button></div><button id="si">¡Acierto!</button></div>`,{'#no':()=>va(0),'#si':()=>va(1),'#pa':()=>acaba()});
+    const otra=()=>{w=saca('frente',L);const e=$('#w');e.textContent=w;e.className=/\S{11}/.test(w)?'lar':''},va=ok=>{if(!w)return;H.push([w,ok]);pita(ok?1040:300,.12);navigator.vibrate?.(ok?120:40);calma(500);$('#fr').dataset.r=ok?'si':'no';setTimeout(()=>{const e=$('#fr');if(e)delete e.dataset.r},350);otra()};
+    // Cuánto mira la pantalla hacia arriba: 1, al cielo; 0, de pie; -1, al suelo. Hay que volver a ponerlo de pie entre palabra y palabra
+    const gira=e=>{if(!$('#fr'))return removeEventListener('deviceorientation',gira);if(e.beta==null||!w)return;const g=Math.PI/180,u=Math.cos(e.beta*g)*Math.cos(e.gamma*g);if(Math.abs(u)<.4)armado=true;else if(armado&&Math.abs(u)>.7){armado=false;va(u<0?1:0)}};
+    addEventListener('deviceorientation',gira);
+    const acaba=()=>{limpia();removeEventListener('deviceorientation',gira);const n=H.filter(x=>x[1]).length;if(w){pita(200,.6);navigator.vibrate?.(400)}if(n)confeti(60,1.6);
+      pinta(`${top_('En la frente')}<div class="mid"><h1>${n==1?'1 acierto':`${n} aciertos`}</h1><div class="mz-op">${[...H.map(([x,ok])=>`<div class="${ok?'ok':''}"><span>${ok?'✓ ':''}${esc(x)}</span></div>`),w?`<div><span>${esc(w)}</span>Sin tiempo</div>`:''].join('')}</div></div><button class="p" id="s">Siguiente persona</button>${ANOTA()}`,{...X,'#s':juega,'#an':()=>anota('frente',frente)})};
+    cada(100,()=>{const q=Math.ceil((fin-Date.now())/1000);if(!w){if(q>0){if(q!=ult){ult=q;$('#cu').textContent=q;pita(520,.06)}return}otra();pita(1040,.2)}const r=q+S.d;if(r<=0)return acaba();if(r!=ult){ult=r;$('#cu').textContent=r;if(r<=5)pita(660,.05)}})}}
 
 // Confeti corto por encima de la pantalla: no bloquea ningún botón
 function confeti(n=40,seg=1.3){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;$('#conf')?.remove();const cv=document.createElement('canvas');cv.id='conf';document.body.append(cv);

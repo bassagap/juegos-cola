@@ -4,7 +4,7 @@
 import { DurableObject } from "cloudflare:workers";
 
 const ORIGEN = "https://bassagap.github.io", DIA = 86400000;
-const JUEGOS = new Set(["jugar", "mix", "duelo", "trivial", "dibuja", "parejas", "tabu", "pie", "bomba", "impostor"]);
+const JUEGOS = new Set(["jugar", "mix", "duelo", "trivial", "dibuja", "parejas", "tabu", "pie", "bomba", "impostor", "frente"]);
 const mal = () => { throw new Error("datos"); };
 const num = (x, a, b) => { x = Math.trunc(Number(x)); return x >= a && x <= b ? x : mal(); };
 const txt = (s, m) => String(s ?? "").trim().slice(0, m) || mal();
@@ -89,7 +89,7 @@ export class Grupo extends DurableObject {
       }
       this.g.a = { k: b.k, por: b.por ? nombre(b.por) : "", t: Date.now() }; S.put("g", this.g); return { cambia: 1, j: { ok: 1 } }; }
     // Rondas y duración que quiere el grupo
-    if (b.tipo === "ajustes") { this.g.aj = { r: String(b.r).replace(/[^qvdtms]/g, "").slice(0, 6), l: num(b.l, 0, 2) }; S.put("g", this.g); return { cambia: 1, j: { ok: 1 } }; }
+    if (b.tipo === "ajustes") { this.g.aj = { r: String(b.r).replace(/[^qvdtmsip]/g, "").slice(0, 8), l: num(b.l, 0, 2) }; S.put("g", this.g); return { cambia: 1, j: { ok: 1 } }; }
     if (b.tipo !== "partida" || !JUEGOS.has(b.juego) || !/^[a-z0-9]{8,20}$/.test(b.id)) mal();
     if (this.p.some(p => p.id === b.id)) return { j: { ok: 1 } };
     if (this.p.length >= 500) return { st: 429, j: { error: "lleno" } };

@@ -4,7 +4,7 @@ Juegos de grupo para el móvil. La web es estática (GitHub Pages). Los grupos, 
 
 ## La partida
 
-`partida.js` es el juego principal: un botón «Jugar» lo abre en todos los móviles del grupo y van saliendo rondas distintas (preguntas, verdadero o falso, dibujo, palabra prohibida, mímica y canciones). Al empezar se guarda en el servidor un plan con todas las rondas; cada móvil calcula la fase con la hora del servidor y manda solo lo que hace su persona. Los puntos salen del plan y de esos datos, así que todos los móviles ven lo mismo. Los ajustes (rondas y duración) se guardan en el grupo. Los juegos de un solo móvil están en `app.js`, en «Otros juegos».
+`partida.js` es el juego principal: un botón «Jugar» lo abre en todos los móviles del grupo y van saliendo rondas distintas (preguntas, verdadero o falso, dibujo, palabra prohibida, mímica, canciones, El impostor y ¿A quién le pega más?). Las dos últimas necesitan cuatro móviles; El impostor ocupa dos entradas del plan, hablar (`i`) y votar (`w`). Al final hay premios y una imagen para compartir que se dibuja en el móvil. Al empezar se guarda en el servidor un plan con todas las rondas; cada móvil calcula la fase con la hora del servidor y manda solo lo que hace su persona. Los puntos salen del plan y de esos datos, así que todos los móviles ven lo mismo. Los ajustes (rondas y duración) se guardan en el grupo. Los juegos de un solo móvil están en `app.js`, en «Otros juegos». «En la frente» usa el sensor de inclinación (en iPhone pide permiso) y también funciona con botones.
 
 Si cambia `servidor/cloudflare/`, se despliega antes de publicar la web. En cada publicación sube `cola-N` en `sw.js`.
 
