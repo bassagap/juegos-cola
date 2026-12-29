@@ -69,7 +69,7 @@ const miEq=()=>G?.e?.[mem.get('yo')]||0,soy=()=>{const y=mem.get('yo');return G?
 const los=n=>(n=="Piranyes"?"les ":"els ")+n,puntos_=n=>n+(n==1?" punt":" punts"),del_=n=>('de '+los(n)).replace(/^de els /,'dels '),y_=l=>l.join(', ').replace(/, ([^,]*)$/," i $1");
 function inicio(){
   if(!G)return pinta(`<div class="cabecera"><h1>PartyCola</h1>${PORTADA}</div><p class="cen">Jocs per equips perquè la cua passi volant.</p>
-   <button class="p" id="cr">Crea un grup</button><button id="un">Uneix-me a un grup</button><p id="e" role="status">${navigator.onLine?'':"Ara no hi ha cobertura. Podeu jugar amb un sol mòbil."}</p><button id="so">Juga amb un sol mòbil</button><p class="cen"><a href="privacidad.html">Privacitat</a></p>${OTRO_IDIOMA()}`,
+   <button class="p" id="cr">Crea un grup</button><button id="un">Uneix-me a un grup</button><p id="e" role="status">${navigator.onLine?'':"Ara no hi ha cobertura. Podeu jugar amb un sol mòbil."}</p><button id="so">Juga amb un sol mòbil</button><p class="cen"><a href="jocs-per-a-la-cua.html">Com funciona</a> · <a href="privacidad.html">Privacitat</a></p>${OTRO_IDIOMA()}`,
    {'#idi':cambiaIdioma,'#cr':creaGrupo,'#un':()=>location.hash='unirse','#so':()=>location.hash='uno'});
   if(!soy())return quienSoy(inicio);
   const q=miEq(),con=G.j.filter(n=>n!=soy()&&G.e?.[n]==q);

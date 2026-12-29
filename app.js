@@ -69,7 +69,7 @@ const miEq=()=>G?.e?.[mem.get('yo')]||0,soy=()=>{const y=mem.get('yo');return G?
 const los=n=>(n=='Pirañas'?'las ':'los ')+n,puntos_=n=>n+(n==1?' punto':' puntos'),del_=n=>('de '+los(n)).replace(/^de els /,'dels '),y_=l=>l.join(', ').replace(/, ([^,]*)$/,' y $1');
 function inicio(){
   if(!G)return pinta(`<div class="cabecera"><h1>PartyCola</h1>${PORTADA}</div><p class="cen">Juegos por equipos para que la cola se pase volando.</p>
-   <button class="p" id="cr">Crear un grupo</button><button id="un">Unirme a un grupo</button><p id="e" role="status">${navigator.onLine?'':'Ahora no hay cobertura. Podéis jugar con un solo móvil.'}</p><button id="so">Jugar con un solo móvil</button><p class="cen"><a href="privacidad.html">Privacidad</a></p>${OTRO_IDIOMA()}`,
+   <button class="p" id="cr">Crear un grupo</button><button id="un">Unirme a un grupo</button><p id="e" role="status">${navigator.onLine?'':'Ahora no hay cobertura. Podéis jugar con un solo móvil.'}</p><button id="so">Jugar con un solo móvil</button><p class="cen"><a href="juegos-para-la-cola.html">Cómo funciona</a> · <a href="privacidad.html">Privacidad</a></p>${OTRO_IDIOMA()}`,
    {'#idi':cambiaIdioma,'#cr':creaGrupo,'#un':()=>location.hash='unirse','#so':()=>location.hash='uno'});
   if(!soy())return quienSoy(inicio);
   const q=miEq(),con=G.j.filter(n=>n!=soy()&&G.e?.[n]==q);

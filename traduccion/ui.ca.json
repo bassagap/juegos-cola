@@ -65,7 +65,7 @@
  " y $1": " i $1",
  "<div class=\"cabecera\"><h1>PartyCola</h1>": "<div class=\"cabecera\"><h1>PartyCola</h1>",
  "</div><p class=\"cen\">Juegos por equipos para que la cola se pase volando.</p>\n   <button class=\"p\" id=\"cr\">Crear un grupo</button><button id=\"un\">Unirme a un grupo</button><p id=\"e\" role=\"status\">": "</div><p class=\"cen\">Jocs per equips perquè la cua passi volant.</p>\n   <button class=\"p\" id=\"cr\">Crea un grup</button><button id=\"un\">Uneix-me a un grup</button><p id=\"e\" role=\"status\">",
- "</p><button id=\"so\">Jugar con un solo móvil</button><p class=\"cen\"><a href=\"privacidad.html\">Privacidad</a></p>": "</p><button id=\"so\">Juga amb un sol mòbil</button><p class=\"cen\"><a href=\"privacidad.html\">Privacitat</a></p>",
+ "</p><button id=\"so\">Jugar con un solo móvil</button><p class=\"cen\"><a href=\"juegos-para-la-cola.html\">Cómo funciona</a> · <a href=\"privacidad.html\">Privacidad</a></p>": "</p><button id=\"so\">Juga amb un sol mòbil</button><p class=\"cen\"><a href=\"jocs-per-a-la-cua.html\">Com funciona</a> · <a href=\"privacidad.html\">Privacitat</a></p>",
  "Ahora no hay cobertura. Podéis jugar con un solo móvil.": "Ara no hi ha cobertura. Podeu jugar amb un sol mòbil.",
  "<div class=\"top\"><span style=\"text-align:left\">Hola, ": "<div class=\"top\"><span style=\"text-align:left\">Hola, ",
  "</span><span>Grupo ": "</span><span>Grup ",

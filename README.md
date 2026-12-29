@@ -8,6 +8,10 @@ Juegos de grupo para el móvil. La web es estática (GitHub Pages). Los grupos, 
 
 Si cambia `servidor/cloudflare/`, se despliega antes de publicar la web. En cada publicación sube `cola-N` en `sw.js`.
 
+## Página de presentación
+
+`juegos-para-la-cola.html` y `jocs-per-a-la-cua.html` explican el juego a quien llega desde un buscador. Se editan a mano, con `presenta.css` y las capturas de `img/`. Si cambia el dominio, hay que cambiar las direcciones completas de esas páginas, `index.html` y `sitemap.xml`.
+
 ## Español y catalán
 
 Cada móvil usa su idioma (el del teléfono o el elegido en la portada) y en un grupo se pueden mezclar. `app.js`, `partida.js`, `red.js` y `datos.js` están en español; `ca/` y `datos.ca.js` se generan y no se editan a mano. Tras cambiar textos o cartas:
